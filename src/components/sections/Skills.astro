@@ -2,38 +2,121 @@
 import { Image } from 'astro:assets';
 import { skills } from '../../data/about';
 
-/* Placeholders until real photos are chosen for these cards. */
-import committee from '../../assets/placeholders/skill-01.jpg';
-import event from '../../assets/placeholders/skill-02.jpg';
-import emcee from '../../assets/placeholders/skill-03.jpg';
-import drawing from '../../assets/placeholders/skill-04.jpg';
+import flagMaking from '../../assets/photos/socc-foc-flag-making.jpg';
+import campCrowd from '../../assets/photos/socc-foc-group.jpg';
+import onStage from '../../assets/photos/soca-industry-connect-group.jpg';
+import flagWaving from '../../assets/photos/socc-foc-flag-waving.jpg';
+import socaCommittee from '../../assets/photos/soca-mc-group.jpg';
 
 /* Keyed rather than imported per card so the data file stays free of import
-   statements — a card picks its picture with a plain string. */
-const images = { committee, emcee, event, drawing };
+   statements — a card picks its picture with a plain string. `focus` is the
+   object-position of the 16:10 crop. */
+const images = {
+  flagMaking: { src: flagMaking, focus: '50% 50%' },
+  campCrowd: { src: campCrowd, focus: '45% 60%' },
+  onStage: { src: onStage, focus: '50% 70%' },
+  flagWaving: { src: flagWaving, focus: '40% 50%' },
+  socaCommittee: { src: socaCommittee, focus: '50% 60%' },
+};
 ---
 
-<section class="sec t-dark" id="skills" data-theme="dark">
-  <h2 class="display d-l" style="max-width:14ch" data-split>{skills.heading}</h2>
+<section class="sec t-light" id="skills" data-theme="light">
+  <h2 class="display d-l" data-split>{skills.heading}</h2>
   <p class="lede" style="margin-top:clamp(1rem,2vw,1.5rem)" data-reveal>{skills.lede}</p>
 
-  <div class="skill-grid">
+  <h3 class="display d-s skill-sub" id="skills-technical">{skills.technicalHeading}</h3>
+  <dl class="skill-table" aria-labelledby="skills-technical">
     {
-      skills.cards.map((card) => (
-        <article class="skill-card" data-reveal>
-          <div class="skill-card-img">
-            <Image
-              src={images[card.image]}
-              alt={card.imageAlt}
-              widths={[420, 700, 1100]}
-              sizes="(max-width: 860px) 100vw, 45vw"
-              loading="lazy"
-            />
-          </div>
-          <h3 class="display d-s">{card.title}</h3>
-          <p>{card.body}</p>
-        </article>
+      skills.technical.map((row) => (
+        <div data-reveal>
+          <dt>{row.skill}</dt>
+          <dd>{row.usedIn}</dd>
+        </div>
       ))
     }
+  </dl>
+
+  <h3 class="display d-s skill-sub">{skills.teamHeading}</h3>
+  <div class="skill-loop" data-skill-loop data-reveal>
+    {/* The list is rendered twice so the loop has no seam; the copy is hidden
+        from assistive technology. */}
+    <div class="skill-track">
+      {
+        [false, true].map((copy) => (
+          <ul class="skill-set" aria-hidden={copy ? 'true' : undefined}>
+            {skills.cards.map((card) => (
+              <li class="skill-card">
+                <div class="skill-card-img">
+                  <Image
+                    src={images[card.image].src}
+                    alt={copy ? '' : card.imageAlt}
+                    widths={[420, 700, 1100]}
+                    sizes="(max-width: 860px) 70vw, 24vw"
+                    loading="lazy"
+                    style={`object-position:${images[card.image].focus}`}
+                  />
+                </div>
+                <h4 class="skill-title">{card.title}</h4>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
   </div>
+  <button class="meta skill-pause" type="button" data-skill-pause hidden>Pause</button>
 </section>
+
+<script>
+  /* Moving content needs a way to stop it. The button only appears when there
+     is script to run it. */
+  const loop = document.querySelector<HTMLElement>('[data-skill-loop]');
+  const button = document.querySelector<HTMLButtonElement>('[data-skill-pause]');
+  if (loop && button) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const paused = loop.classList.toggle('is-paused');
+      button.textContent = paused ? 'Play' : 'Pause';
+    });
+  }
+
+  /* Dragging moves the CSS animation's own clock, so the loop has no ends to
+     hit and carries on from wherever it is let go. Under reduced motion there
+     is no animation, and the list stands still. */
+  const track = loop?.querySelector<HTMLElement>('.skill-track');
+  if (loop && track) {
+    let pointer: number | null = null;
+    let lastX = 0;
+
+    const shift = (dx: number) => {
+      const anim = track.getAnimations()[0];
+      const duration = Number(anim?.effect?.getComputedTiming().duration);
+      const half = track.offsetWidth / 2;
+      if (!anim || !duration || !half) return;
+      const t = Number(anim.currentTime ?? 0) - (dx / half) * duration;
+      anim.currentTime = ((t % duration) + duration) % duration;
+    };
+    const end = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointer) return;
+      pointer = null;
+      loop.classList.remove('is-dragging');
+    };
+
+    loop.addEventListener('pointerdown', (ev) => {
+      if (pointer !== null || ev.button !== 0 || !track.getAnimations().length) return;
+      pointer = ev.pointerId;
+      lastX = ev.clientX;
+      loop.setPointerCapture(ev.pointerId);
+      loop.classList.add('is-dragging');
+    });
+    loop.addEventListener('pointermove', (ev) => {
+      if (ev.pointerId !== pointer) return;
+      shift(ev.clientX - lastX);
+      lastX = ev.clientX;
+    });
+    loop.addEventListener('pointerup', end);
+    loop.addEventListener('pointercancel', end);
+    /* Otherwise the browser drags the photo itself. */
+    loop.addEventListener('dragstart', (ev) => ev.preventDefault());
+  }
+</script>

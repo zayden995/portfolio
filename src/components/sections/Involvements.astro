@@ -9,8 +9,8 @@ const n = commitments.length;
 const organisations = `${WORDS[n] ?? n} organisation${n === 1 ? '' : 's'}`;
 const earliest = Math.min(...commitments.map((c) => Number.parseInt(c.since, 10)));
 
-const photoCount = (count: number) =>
-  count === 0 ? 'Photo to come' : `${count} photo${count === 1 ? '' : 's'}`;
+const photoCount = (count: number, comingSoon?: boolean) =>
+  count === 0 ? (comingSoon ? 'Coming soon' : 'Photo to come') : `${count} photo${count === 1 ? '' : 's'}`;
 
 /* One beat per photo; an event with none still takes one, showing the group
    photo. The run's scroll length is derived from this in global.css. */
@@ -82,7 +82,7 @@ const beats = (events: (typeof commitments)[number]['events']) =>
                         </span>
                       )}
                     </div>
-                    <span class="meta cm-count">{photoCount(e.photos.length)}</span>
+                    <span class="meta cm-count">{photoCount(e.photos.length, e.comingSoon)}</span>
 
                     <div class="cm-detail">
                       <div class="cm-detail-in">
@@ -121,8 +121,8 @@ const beats = (events: (typeof commitments)[number]['events']) =>
                          Desktop only — the stacked layout just omits it. */
                       <div class="cm-photos cm-photos-ph" aria-hidden="true">
                         <figure class="cm-shot cm-shot-ph" data-cm-shot>
-                          <div class="cm-ph">
-                            <span class="meta">[PHOTO]</span>
+                          <div class:list={['cm-ph', { 'is-soon': e.comingSoon }]}>
+                            <span class="meta">{e.comingSoon ? 'Coming soon' : '[PHOTO]'}</span>
                             <span class="meta cm-ph-name">{e.name}</span>
                           </div>
                         </figure>

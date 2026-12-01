@@ -15,5 +15,7 @@ export type TrackItem = {
   blurb: string;
   image: ImageMetadata;
   imageAlt: string;
+  /** The live site. The picture links here, in a new tab. */
+  href: string;
   specs: { label: string; value: string }[];
 };

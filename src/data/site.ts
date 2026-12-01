@@ -6,9 +6,9 @@
  *
  * The content layer is four files, and nothing editable lives outside them:
  *   site.ts         — you, the nav, the hero        (this file)
- *   about.ts        — statement, bio, pillars, candidature, skills
+ *   about.ts        — bio, pillars, skills
  *   involvements.ts — SOCC, SOCA, the temple, and their events
- *   projects.ts     — the technical work track (hidden for now)
+ *   projects.ts     — the technical work track
  *
  * types.ts holds the shared card shape; it has no content in it.
  */
@@ -19,7 +19,7 @@ export const site = {
   shortName: 'Zayden Chua',
   title: 'Zayden Chua — planning, publicity, operations',
   description:
-    'Singapore Polytechnic student. Four years of committees spent on whether anyone turns up, and whether the day runs.',
+    'Information Technology student at Singapore Polytechnic, specialising in Applied AI and Data Analytics. Projects, events and volunteering.',
   school: 'Singapore Polytechnic',
   course: 'Diploma in Information Technology',
   specialisation: 'Applied AI & Data Analytics',
@@ -42,12 +42,12 @@ export const site = {
 export const hero = {
   statement: ['I plan the things', 'that bring people', 'together.'],
   intro:
-    'Four years of committees, mostly spent on two questions: whether anyone turns up, and whether the day runs.',
+    'I study Information Technology at Singapore Polytechnic. Outside class, I build websites, plan student events and volunteer.',
   cue: 'Scroll',
   /** The four cells along the bottom of the hero. */
   facts: [
     { label: 'Based in', value: 'Singapore' },
-    { label: 'Reading', value: 'Diploma in Information Technology' },
+    { label: 'Course', value: 'Diploma in Information Technology' },
     { label: 'Standing', value: 'Year 2 of 3' },
     { label: 'Specialisation', value: 'Applied AI & Data Analytics' },
   ],
@@ -60,14 +60,14 @@ export type NavItem = {
 };
 
 /**
- * The Statement section is deliberately absent — it is the beat after
- * Involvements, meant to be scrolled through rather than jumped to. Six is the
+ * One link per section below the hero. Six is the
  * ceiling before the bar crowds at tablet widths.
  */
 export const navItems: NavItem[] = [
   { label: 'About', href: '#about' },
   { label: 'Involvements', href: '#involvements' },
   { label: 'Skills', href: '#skills' },
+  { label: 'Projects', href: '#projects' },
   { label: 'Contact', href: '#contact' },
 ];
 

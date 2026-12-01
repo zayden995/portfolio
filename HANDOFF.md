@@ -1,6 +1,6 @@
 # Handoff — Zayden Chua portfolio
 
-Last updated: 2026-10-05
+Last updated: 2026-12-02
 
 > **Update this file and `README.md` after every relevant change**, in the same
 > task, before calling the work done. `CLAUDE.md` defines what counts as
@@ -27,6 +27,18 @@ photography carrying the page, and slow, settled scroll-driven motion.
 ---
 
 ## Current state
+
+**Committed and pushed 2026-12-02** as *Restore Projects, rework Skills, and add
+real event content*, on top of `414f8a9`. Zayden looked through it first.
+
+Build is clean (`astro check`: 0 errors, 0 warnings, 0 hints). Checked in
+headless Chrome against the production build at 1280×720, 1440×900, 1920×1080,
+2560×1440, 390×844 and reduced motion: no console errors, no horizontal
+overflow, themes alternate, every event plays in order, and SOCC's six events
+fit. Nav anchors land at 0px, except Contact at 2560×1440 (165px, because the
+page ends).
+
+Everything below in this section describes the earlier 2026-09-25 release.
 
 **Committed and pushed on 2026-09-25** as *Rebuild Involvements around three
 commitments* — the new Involvements section replacing the old track and
@@ -105,17 +117,11 @@ One page, `src/pages/index.astro`. Sections in order, with their theme:
 | Section | id | Theme | In nav | Content |
 | --- | --- | --- | --- | --- |
 | Hero | `hero` | espresso | — | Statement, intro, portrait, four facts, scroll cue |
-| About | `about` | cream | About | “About me.” — bio, four pillars, candidature table + blueprint drawing |
+| About | `about` | cream | About | “About me.” — bio, four pillars |
 | Involvements | `involvements` | espresso | Involvements | SOCC, SOCA, the temple: group-photo opener, then a held photo frame beside the event list |
-| Statement | `statement` | cream | — | “It is never really about the event.”, four animated counters |
-| Skills | `skills` | espresso | Skills | Four image-and-text cards |
+| Skills | `skills` | cream | Skills | Skills table, then a continuous loop of five soft-skill cards |
+| Projects | `projects` | espresso | Projects | Four project cards in a sideways track |
 | Contact | `contact` | cream | Contact | Form, email/socials, local time, based in |
-
-**Projects is hidden.** Its three entries are still `[PROJECT n]` placeholders,
-so on 2026-09-22 the section was dropped from `index.astro` and from `navItems`.
-It is a dark section, and it would sit between Skills (now dark) and Contact
-(now light), so restoring it means making Projects light and flipping Contact
-back to dark. The comment in `index.astro` says so at the point of use.
 
 Themes must alternate. **Reordering sections means re-checking the theme of
 each one** — two adjacent sections of the same theme lose their boundary.
@@ -144,9 +150,9 @@ All tokens live at the top of `src/styles/global.css`.
 | File | Holds |
 | --- | --- |
 | `src/data/site.ts` | Name, course, location, timezone, email, hero, nav, social links |
-| `src/data/about.ts` | Statement + counters, bio, pillars, candidature, skills cards |
+| `src/data/about.ts` | Bio, pillars, skills table and cards |
 | `src/data/involvements.ts` | Three commitments: name, short label, since, roles, group photo, events (name, year, blurb, specs, photos). Its types live in the same file |
-| `src/data/projects.ts` | Projects track (hidden): heading, lede, three projects |
+| `src/data/projects.ts` | Projects track: heading, lede, four projects |
 | `src/data/types.ts` | `TrackItem` — the project card shape. No content |
 
 Adding an event, a photo or a project is one array entry. Placeholders are in
@@ -160,7 +166,7 @@ square brackets: `grep -rn "\[" src/data/`
 | `src/components/TrackSection.astro` | One pinned horizontal track. Its `intro` prop was removed with Involvements |
 | `src/components/TrackCard.astro` | One card: image, eyebrow, name, blurb, spec table |
 | `src/components/sections/*.astro` | One file per section. `Projects` is a thin wrapper around `TrackSection` |
-| `src/components/Nav.tsx` | React island. Four anchors, mobile panel, theme inversion |
+| `src/components/Nav.tsx` | React island. Five anchors, mobile panel, theme inversion |
 | `src/components/ContactForm.tsx` | React island. Validates and posts to Formspree |
 
 ### Plumbing
@@ -171,7 +177,6 @@ square brackets: `grep -rn "\[" src/data/`
 | `src/lib/motion.ts` | **All scroll motion.** Single entry: `initMotion()` |
 | `src/styles/global.css` | Tokens, section themes, every component's CSS |
 | `src/assets/photos/` | Real photos named `<group>-<event>-<what>.jpg`, processed by `astro:assets`. See *Photos added 2026-10-05* |
-| `src/assets/placeholders/` | Three generated project placeholders (`project-0n`) and four for the Skills cards (`skill-0n`) |
 | `tools/crop-tool.html` | Standalone dev page for choosing each photo's `focus`; not part of the site build |
 | `README.md` | The manual: running, editing content, how the pieces work. Kept current |
 | `CLAUDE.md` | Loaded by every Claude Code session started in this folder. Holds the rule to keep this file and the README current, and Zayden's working preferences under **Working with Zayden (Preferences)** |
@@ -181,6 +186,29 @@ square brackets: `grep -rn "\[" src/data/`
 ---
 
 ## What changed
+
+### Projects restored, events updated (2026-12-01)
+
+- **Projects** renders between Skills and Contact and is in the nav (colours
+  changed again on 2026-12-02; see *Page structure*). Four cards: Smart Campus, LCK Tech, Beast
+  Ascent, OCBC TREE. Blurbs were drafted from each project's own code and docs
+  were revised from his notes; OCBC TREE shows *Programme* instead of *Outcome*
+- **Pictures are links.** Zayden disliked the first display (cropped, drifting
+  screenshots), so each picture is now the live site's home screen at 16:10 and
+  opens that site in a new tab (`TrackItem.href`, *Visit site* label). The
+  drift tween, overscan and greyscale are gone
+- **Smart Campus is on Render and sleeps**: it took over a minute to wake when
+  checked, showing Render's loading page. The card links to `/html/index.html`,
+  because `/` is a login form.
+- **Events:** SOCC gained Movie Night 2026 and SP ScreamFest (2026, assumed), and
+  lost Sustainability Hackathon (no photos). SOCA gained SP Open House 2027
+  (Deputy Coordinator) and lost DSTA BrainHack, also removed from About
+- **`[PHOTO]` placeholder made opaque:** the previous photo showed through it
+- **Deleted:** the three unused `project-0n.jpg` placeholders
+- **Three bugs in the hidden section, fixed:** the height cap on `.card-img`
+  shrank its width too, so pictures stopped short of the card; pinned cards ran
+  under the nav on short screens; cards touched the right edge on phones
+
 
 ### Photos added to Involvements (2026-10-05)
 
@@ -272,6 +300,29 @@ the layout was checked in headless Chrome.
 - The closeup (`soca-industry-connect-emcees`) and the open-house selfie show
   a name tag with a full name
 
+### Photos from Google Drive (2026-12-01)
+
+Drive for desktop mounts his Drive at `G:`, so the folder is read directly and
+`CLAUDE.md` has a rule to check it each session. The claude.ai Drive connector
+returned nothing and is not used.
+
+Added: Shirt Sales and Movie Night 2026 banners (3:1, set on an espresso 4:3
+ground so frames do not crop them; Shirt Sales is only 903px wide and looks
+soft), SP ScreamFest group, and two Taiwan photos. Movie Night is matched to
+2026 by the date on the banner. Three files had `.130Z`-style extensions and are
+JPEGs. He confirmed the people in the photos are fine with publication.
+
+Added 2026-12-02: Movie Night 2025 banner and the temple opener
+(`temple-group.jpg`, from FTtitlepic). *Giving back* and *Tutoring kids* are
+merged, so the temple has three entries. Overseas trips names the UK, India and
+Australia as trips the temple runs; he has only been on Taiwan.
+
+**Drive photos already used:** Acampgrouppic, FTjdygrouppic, FTtitlepic,
+MovieNight2025, MovieNight2026 (was MovieNightBannner), PTA12apr, PTA20sept, SPOHfgpic, SPOHgrouppic, SPscreamfestHalloween, ShirtSales,
+industryconnectGrouppic, industryconnectcloseup, portrait, socaMCgrouppic,
+soccFOCflagmakingpic, soccFOCflagwavingpic, soccFOCgrouppic, soccMCgrouppic,
+spXhpOCgrouppic, spXhpgrouppic, taiwanAirportGrouppic, taiwanGrouppic
+
 ### My commitments replaces Involvements and Experiences (2026-09-25)
 
 Zayden asked for the site to be told by organisation: SOCC, SOCA and the
@@ -353,8 +404,8 @@ React islands. Lenis drives ScrollTrigger via the GSAP ticker rather than
 running beside it.
 
 What GSAP does: the hero (headline drift on scroll; the portrait only rises in on load), SplitText line
-reveals, `data-reveal` entrances, counters, the blueprint draw-on, the Projects
-track (hidden), and Involvements — the openers and the held frame. Until
+reveals, `data-reveal` entrances, the Projects
+track, and Involvements — the openers and the held frame. Until
 2026-09-25 it also drove the Involvements opening beat and the Experiences
 index scrub.
 
@@ -577,25 +628,47 @@ back.
 
 ## What should be done next
 
-### Next session — agreed on 2026-10-05
+### Outstanding — 2026-12-01
 
-Zayden ended the session saying he will pick it up next time; he did not give a
-further agenda. The photos, crops, wider frame, static portrait and temple
-categories are **committed locally as "Add real Involvements photos, wider photo
-frame and crop tool" (on top of `50d65f0`) and not pushed**. Zayden pushes only
-after he has looked through the site and settled photo consent. Start with:
+- **Photos still missing:** SP Open House 2027 only, marked *Coming soon*. Set its
+  photos and remove `comingSoon` once it has happened
+- **Copy:** all event and project text now comes from Zayden's own notes of
+  2026-12-01. Headcounts and outcomes he did not
+  give were left out rather than shown as placeholders
+- **Settled 2026-12-02:** Vice-Camp Chief at Movie Night 2026; project blurbs approved;
+  banner QR codes stay
+- **Skills photos chosen 2026-12-02** (flag making, camp crowd, on stage, flag
+  waving) from https://claude.ai/artifact/EVsQS3xyuKDQKjYWr3CJsa; the placeholders
+  are deleted
+- **Technical skills added 2026-12-02**, option A of
+  https://claude.ai/artifact/WeA8f35fhy3uVuXeNbPta5: a table of the four skills
+  Zayden named (he rejected the longer tool list and may add more), then the four
+  cards in one row. "Where used" was filled in from his projects
+- **Tone:** he finds the site's wording corny. He approved a list line by line on
+  2026-12-02; kept as they were: browser title, hero heading, About *Publicity*
+  (events removed), *With a team*, the Publicity card, *Start a conversation*.
+  **Change no other wording without asking him first**
+- **Removed 2026-12-02:** the diploma section in About (table, drawing, its data,
+  CSS and motion) and the jeskojets credit in Contact
+- **Hero headline bug fixed:** SplitText ran before Archivo loaded and locked in
+  the fallback font's breaks (five lines at 1440), and line masks trimmed the
+  tails of g, p and y. `Hero.astro` breaks between entries, CSS forbids wrapping,
+  `--d-xl` is 6.5vw (10vw on phones) so the longest line fits, and masks have
+  0.18em of room
+- **Statement section removed 2026-12-02** (option D of
+  https://claude.ai/artifact/MEbpRDkHHFWPE4srKMLvaN), with its counters, CSS and
+  motion. Skills is now cream, Projects espresso, Contact cream. Skill cards have
+  titles and photos only, at his request. Project management stays under
+  Technical skills: he learned it in the CI/CD module
+- **Soft skills loop 2026-12-02:** he asked for the cards to move continuously.
+  CSS
+  animation, two copies; dragging or swiping moves the animation's clock
+  (`Skills.astro`). Fifth card: Leadership
 
-1. **Fill in the Involvements content, one entry at a time** — name/year,
-   blurb, and the spec values — beginning with the temple's four categories
-   (see *Temple retold as what it does* above for what is still a guess)
-2. **Answer the open questions:** is FTjdy
-   "giving back" and PTA "tutoring"; does the temple get a group photo; the
-   Role rows he has not given yet
-3. **Photo consent** for the people in the photos (children in the A camp photo)
-   before anything is pushed — the repo is **public** and a push is permanent
-4. **Look at the site himself** once the copy is in, then commit. Show the full
-   commit message first (his rule). Do not add a Co-Authored-By trailer
-5. **Sum up the project** — he intends to wrap up soon after. Ask what "sum up"
+### Carried over from 2026-10-05
+
+1. **Photo consent** — done: he confirmed on 2026-12-01
+2. **Sum up the project** — he intends to wrap up soon after. Ask what "sum up"
    should cover (a final deploy, a final handoff, a write-up)
 
 Also open, suggested to him for when there is time:
@@ -604,11 +677,8 @@ Also open, suggested to him for when there is time:
   tested end to end — and check that Formspree (`mvkgazqy`) delivers to his
   new address, `zaydencbx21@gmail.com`. That destination is set on
   formspree.io, not in the code
-- **Projects** — still hidden with `[PROJECT n]` placeholders. Decide whether
-  it comes back before the wrap-up or is dropped for good
 - **WhatsApp** — test `https://wa.me/zxyden` from a phone; if it opens a chat,
   uncomment the entry in `site.ts`
-- **Skills-card photos** — four numbered placeholders for now
 - **Phone portrait** — faint full-bleed background that mostly shows the side
   of the picture; an `object-position` would centre it on him
 
@@ -636,19 +706,9 @@ Vercel build and blocks the deploy rather than shipping broken output.
 
 This is now the only thing standing between the site and finished.
 
-- `src/data/involvements.ts` — Zayden will supply these once the site's layout
-  is settled:
-  - every event's `blurb` and its `Role / Scale / Outcome` values
-  - the temple's four categories: blurbs, spec values, which photo belongs to
-    which (see above), and a temple
-    group photo (none yet)
-  - photos for the four events without any: Movie Night, Shirt Sales,
-    Sustainability Hackathon and DSTA BrainHack — placeholders for now
-  - the four Skills-card photos (currently placeholders)
+- `src/data/involvements.ts`:
+  - photos for SP Open House 2027, once it has happened
   - whether `socc-mc-group` is right as SOCC's group photo
-- `src/data/projects.ts` — three `[PROJECT n]` placeholders. The section is
-  hidden, so this is not public, but it stays hidden until the copy exists.
-  Swap in screenshots from `src/assets/photos/` and delete unused placeholders
 
 The placeholders go public the moment this change is pushed, as the old
 `[EVENT n]` cards were.
@@ -684,7 +744,7 @@ The placeholders go public the moment this change is pushed, as the old
   screens each, and each run one screen plus ⅔ per photo (15 beats today).
   Zayden chose ⅔ from a live preview that showed the total. Lowering the knob
   shortens everything at once
-- **The held list has to fit.** Sized for five events with three spec rows at
+- **The held list has to fit.** Six events with three spec rows just fit at
   1280×720. A commitment with many more events, or longer blurbs, needs the
   height in `CAN_STAGE_COMMITMENTS` raised
 - **Bundle.** ~463 KB JS uncompressed (~150 KB gzipped). React plus Motion is

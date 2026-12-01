@@ -1,112 +1,84 @@
 /**
- * The Statement, About and Skills sections.
+ * The About and Skills sections.
  */
 
 /**
- * Section 2. One large sentence and the numbers under it.
- *
- * `value` must be a plain integer — the counter animates from zero to it. Put
- * any "+" or "%" in `suffix`, not in the number, or the count breaks.
- */
-export const statement = {
-  sentence: 'It is never really about the event.',
-  lede: 'It is about whether anyone turns up, and whether the day runs. Four years of committees have mostly been practice at those two things.',
-  stats: [
-    { value: 13, suffix: '', label: 'Years volunteering at the same temple' },
-    { value: 9, suffix: '', label: 'Events planned or publicised' },
-    { value: 5, suffix: '', label: 'Committee roles held' },
-    { value: 20, suffix: '', label: 'Students taught each Sunday' },
-  ],
-} as const;
-
-/**
- * Section 3. Bio, the value blocks, and the candidature spec table.
+ * Bio and the value blocks.
  */
 export const about = {
   heading: 'About me.',
   bio: [
     'I am a second-year Diploma in Information Technology student at Singapore Polytechnic, specialising in Applied AI and Data Analytics.',
-    'Most of what I have learned about getting things done came from committees rather than classrooms — publicity campaigns that had to fill a room, run sheets that had to survive contact with the day, and thirteen years at the same temple.',
+    'Outside class, I plan and publicise events with the School of Computing Club and School of Computing Ambassadors, and volunteer at Chong Hua Tong Tou Teck Hwee.',
   ],
   pillars: [
     {
       title: 'Planning',
-      body: 'From the first brief to closing night — logistics, scheduling, and the running order.',
+      body: 'Event timelines, activities and risk assessments.',
     },
     {
       title: 'Publicity',
-      body: 'Campaigns that fill the room. Industry Connect, SPxHP, Open House, BrainHack.',
+      body: 'Campaigns that fill the room.',
     },
     {
-      title: 'Operations',
-      body: 'On the ground on the day, holding the experience steady when the schedule slips.',
+      title: 'Administration',
+      body: 'Meeting minutes, sign-up forms and feedback forms.',
     },
     {
-      title: 'Turning up',
-      body: 'Thirteen years at Chong Hua Tong, now running the class I used to sit in.',
+      title: 'Volunteering',
+      body: 'Teaching kids academics and morals every Sunday.',
     },
-  ],
-} as const;
-
-/**
- * The candidature spec table, and the drawing beside it.
- *
- * `start` and `end` drive the blueprint SVG: the elapsed bar and the NOW marker
- * are computed from them against today's date, so the drawing stays correct
- * without being edited. Both are ISO dates.
- */
-export const candidature = {
-  heading: 'Three years, specified.',
-  start: '2025-04-01',
-  end: '2028-04-01',
-  rows: [
-    { label: 'Programme', value: 'Diploma in Information Technology' },
-    { label: 'Specialisation', value: 'Applied AI & Data Analytics' },
-    { label: 'Institution', value: 'Singapore Polytechnic' },
-    { label: 'Candidature', value: 'Apr 2025 — Apr 2028' },
-    { label: 'Standing', value: 'Year 2 of 3' },
-    { label: 'Base', value: 'Singapore' },
   ],
 } as const;
 
 export type SkillCard = {
   title: string;
-  body: string;
   /** Matches a key in the image map at the top of Skills.astro. */
-  image: 'committee' | 'emcee' | 'event' | 'drawing';
+  image: 'flagMaking' | 'campCrowd' | 'onStage' | 'flagWaving' | 'socaCommittee';
   imageAlt: string;
 };
 
 /**
- * Section 5. Image-and-text cards — what I actually offer a committee.
+ * The Skills section: a table of skills and where each was used, then the
+ * soft-skill photo cards. Both lists can grow.
  */
 export const skills = {
-  heading: 'What I bring to a committee.',
-  lede: 'Four things, in roughly the order they get needed.',
+  heading: 'Skills.',
+  lede: 'What I can do, and where I have used it.',
+  technicalHeading: 'Technical skills',
+  technical: [
+    { skill: 'Full-stack web development', usedIn: 'Smart Campus, LCK Tech, OCBC TREE' },
+    { skill: 'Project management', usedIn: 'CI/CD module' },
+    { skill: 'JavaScript', usedIn: 'Smart Campus, LCK Tech' },
+    { skill: 'Python', usedIn: 'OCBC TREE, data and machine learning coursework' },
+  ],
+  teamHeading: 'With a team',
+  /* These move past in a loop. Five is the fewest that fills a wide screen. */
   cards: [
     {
-      title: 'Run sheets that hold',
-      body: 'A schedule is a promise to everyone working the day. I write them so the next person can pick one up cold and know what happens at 14:20.',
-      image: 'committee',
-      imageAlt: 'Placeholder image',
+      title: 'Event planning and coordination',
+      image: 'flagMaking',
+      imageAlt: 'Two students drawing on a group flag',
     },
     {
-      title: 'Publicity that fills rooms',
-      body: 'Knowing who the event is actually for, then reaching them where they already are. Attendance is the only metric that settles the argument.',
-      image: 'event',
-      imageAlt: 'Placeholder image',
+      title: 'Publicity',
+      image: 'campCrowd',
+      imageAlt: 'Orientation camp participants filling a lecture theatre',
     },
     {
-      title: 'A steady hand on the mic',
-      body: 'Emceeing, briefing, and keeping an hour moving when a segment overruns. Publicity gets people seated; someone still has to run the room.',
-      image: 'emcee',
-      imageAlt: 'Placeholder image',
+      title: 'Communication',
+      image: 'onStage',
+      imageAlt: 'The Industry Connect team on stage',
     },
     {
-      title: 'Recovery when it slips',
-      body: 'Every programme overruns somewhere. The useful skill is deciding fast what gets cut, and making that look like it was always the plan.',
-      image: 'drawing',
-      imageAlt: 'Placeholder image',
+      title: 'Adaptability',
+      image: 'flagWaving',
+      imageAlt: 'A team waving its flag outdoors during an orientation game',
+    },
+    {
+      title: 'Leadership',
+      image: 'socaCommittee',
+      imageAlt: 'The SOCA committee',
     },
   ] satisfies SkillCard[],
 } as const;

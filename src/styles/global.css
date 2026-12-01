@@ -24,10 +24,9 @@
 :root {
   --gutter: clamp(1.25rem, 4vw, 4.5rem);
 
-  /* Sized so the hero statement settles at four lines on a laptop and still
-     leaves room for the intro, the fact row and the scroll cue inside one
-     viewport. Raising this is the fastest way to push them below the fold. */
-  --d-xl: clamp(2.6rem, 8vw, 8.5rem);
+  /* Sized so the longest hero line fits beside the portrait unwrapped. The
+     phone size is set below 861px, where the portrait is behind the text. */
+  --d-xl: clamp(2rem, 6.5vw, 8.5rem);
   --d-l: clamp(2.4rem, 7.6vw, 8rem);
   --d-m: clamp(1.75rem, 3.8vw, 3.25rem);
   --d-s: clamp(1.35rem, 2.2vw, 1.9rem);
@@ -279,7 +278,13 @@
   z-index: 2;
 }
 .hero-title .display {
-  max-width: 12ch;
+  /* One entry per line; see Hero.astro. */
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .hero-title .display {
+    font-size: 10vw;
+  }
 }
 .hero-intro {
   margin-top: clamp(1.5rem, 3vw, 2.25rem);
@@ -376,32 +381,8 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Statement
+   About
    --------------------------------------------------------------------------- */
-.statement-line {
-  max-width: 22ch;
-}
-
-.counts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(1.25rem, 3vw, 3rem);
-  margin-top: clamp(3rem, 7vw, 6rem);
-}
-.count-n {
-  font-variation-settings: 'wdth' 125, 'wght' 700;
-  letter-spacing: -0.06em;
-  font-size: clamp(2.75rem, 6.5vw, 6rem);
-  line-height: 0.9;
-  font-variant-numeric: tabular-nums;
-  display: block;
-}
-.count-l {
-  margin-top: 0.75rem;
-  display: block;
-  max-width: 18ch;
-}
-
 .pillars {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -420,98 +401,18 @@
 }
 
 @media (max-width: 860px) {
-  .counts,
   .pillars {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 @media (max-width: 520px) {
-  .counts,
   .pillars {
     grid-template-columns: 1fr;
   }
 }
 
 /* ---------------------------------------------------------------------------
-   Specification — the candidature table and its drawing
-   --------------------------------------------------------------------------- */
-.spec-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  margin-top: clamp(3rem, 6vw, 5rem);
-  align-items: start;
-}
-.spec-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.spec-table th,
-.spec-table td {
-  text-align: left;
-  padding: clamp(0.9rem, 1.5vw, 1.25rem) 0;
-  border-top: 1px solid var(--rule);
-  vertical-align: baseline;
-}
-.spec-table tr:last-child th,
-.spec-table tr:last-child td {
-  border-bottom: 1px solid var(--rule);
-}
-.spec-table th {
-  width: 42%;
-  font-weight: 400;
-}
-.spec-table td {
-  font-variation-settings: 'wdth' 118, 'wght' 600;
-  font-size: clamp(1rem, 1.5vw, 1.35rem);
-  letter-spacing: -0.02em;
-}
-
-.blueprint {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-.bp-line {
-  stroke: var(--rule);
-  stroke-width: 1;
-}
-.bp-axis {
-  stroke: var(--fg);
-  stroke-width: 1;
-}
-.bp-fill {
-  fill: var(--fg);
-  opacity: 0.12;
-}
-.bp-text {
-  fill: var(--mut);
-  font-family: var(--font-body);
-  font-size: 9px;
-  font-variation-settings: 'wdth' 100, 'wght' 500;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
-.bp-now {
-  fill: var(--fg);
-}
-.bp-now-text {
-  fill: var(--fg);
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-variation-settings: 'wdth' 100, 'wght' 600;
-  letter-spacing: 1.4px;
-}
-
-@media (max-width: 860px) {
-  .spec-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Tracks — Projects (hidden for now), pinned horizontal
+   Tracks — Projects, pinned horizontal
    --------------------------------------------------------------------------- */
 /* The side gutter moves off the section and onto its children, so the track
    viewport spans the full width and the cards can run off the right edge. */
@@ -534,6 +435,8 @@
   position: relative;
   overflow: hidden;
   height: 100svh;
+  /* Keeps the cards clear of the fixed nav while the track is pinned. */
+  padding-top: 4.25rem;
   display: flex;
   align-items: center;
 }
@@ -550,34 +453,37 @@
 /* The track is pinned, so a card taller than the viewport simply loses its
    spec table off the bottom edge. Capping the picture in svh keeps the whole
    card — image, blurb and table — inside one screen at any height. */
+/* A link to the live project. 16:10 matches the home-screen screenshots, so
+   nothing is cropped. The height cap is for short screens, where a pinned card
+   has to fit under the nav: 31rem is the nav clearance plus the card's text. */
 .card-img {
-  aspect-ratio: 4 / 5;
-  max-height: 38svh;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: max(8rem, 100svh - 31rem);
   overflow: hidden;
   background: var(--field);
 }
 .card-img img {
-  /* Overscan, so the drift in motion.ts has somewhere to go. The photo is
-     translated xPercent -8..8 inside this frame; at width:100% that exposed the
-     frame's --field background down one edge. The image must be wide enough
-     that half its overhang covers the largest translation: 8% of 120% is 9.6%
-     of the frame, against 10% of overhang each side. Raising the drift means
-     raising this too. */
-  width: 120%;
-  margin-left: -10%;
-  /* Tailwind's preflight sets `img,video{max-width:100%}`, which silently
-     clamps the 120% above back to 100% — different property, so specificity
-     never enters into it. Without this line the overscan is a no-op. */
-  max-width: none;
+  width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top;
   display: block;
-  will-change: transform;
-  transition: filter 0.5s var(--ease-cinematic);
-  filter: grayscale(0.25);
+  transition: transform 0.9s var(--ease-cinematic);
 }
-.card:hover .card-img img {
-  filter: grayscale(0);
+.card-img:hover img,
+.card-img:focus-visible img {
+  transform: scale(1.04);
+}
+.card-visit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.5rem 0.7rem;
+  background: var(--bg);
+  color: var(--fg);
 }
 .card-body {
   padding-top: clamp(0.9rem, 1.4vw, 1.25rem);
@@ -625,10 +531,12 @@
      by its contents and the track becomes an ordinary vertical stack. */
   .track-vp {
     height: auto;
+    padding-top: 0;
     display: block;
   }
   .track {
     width: auto;
+    padding-right: var(--gutter);
     flex-direction: column;
     gap: clamp(2.5rem, 7vw, 4rem);
     padding-bottom: clamp(3rem, 8vw, 5rem);
@@ -641,11 +549,81 @@
 /* ---------------------------------------------------------------------------
    Skills
    --------------------------------------------------------------------------- */
-.skill-grid {
+.skill-sub {
+  margin: clamp(3rem, 6vw, 5rem) 0 clamp(1rem, 2vw, 1.5rem);
+}
+.skill-table {
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.skill-table > div {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(2rem, 5vw, 4.5rem);
-  margin-top: clamp(3rem, 7vw, 6rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.35rem 2rem;
+  align-items: baseline;
+  border-top: 1px solid var(--rule);
+  padding: clamp(0.9rem, 1.5vw, 1.25rem) 0;
+}
+.skill-table dt,
+.skill-title {
+  margin: 0;
+  font-variation-settings: 'wdth' 118, 'wght' 600;
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.skill-table dd {
+  margin: 0;
+  color: var(--mut);
+}
+/* The soft-skill cards move past in a loop, edge to edge. Each set is wider than
+   the screen (five cards at 24vw), so the second copy always covers the end of
+   the first and sliding by half the track lands on an identical picture. */
+.skill-loop {
+  margin-inline: calc(-1 * var(--gutter));
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  /* Sideways swipes drag the cards; up and down still scroll the page. */
+  touch-action: pan-y;
+}
+.skill-loop.is-dragging {
+  cursor: grabbing;
+}
+.skill-track {
+  --skill-gap: clamp(1.25rem, 2vw, 2rem);
+  display: flex;
+  width: max-content;
+  animation: skill-loop 45s linear infinite;
+}
+.skill-set {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.skill-card {
+  flex: none;
+  width: clamp(16rem, 24vw, 40rem);
+  margin-right: var(--skill-gap);
+}
+.skill-loop.is-paused .skill-track,
+.skill-loop.is-dragging .skill-track {
+  animation-play-state: paused;
+}
+@keyframes skill-loop {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.skill-pause {
+  margin-top: 1.5rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
 }
 .skill-card-img {
   aspect-ratio: 16 / 10;
@@ -667,15 +645,10 @@
   transform: scale(1.04);
   filter: grayscale(0) brightness(1);
 }
-.skill-card p {
-  margin: 0.9rem 0 0;
-  color: var(--mut);
-  max-width: 38ch;
-}
 
-@media (max-width: 860px) {
-  .skill-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 600px) {
+  .skill-table > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -713,7 +686,9 @@
   padding: clamp(0.8rem, 1.6vw, 1.25rem);
   background:
     repeating-linear-gradient(135deg, rgb(255 248 237 / 0.045) 0 10px, transparent 10px 20px),
-    var(--field);
+    /* --field is translucent; --bg under it keeps the last photo from showing. */
+    linear-gradient(var(--field), var(--field)),
+    var(--bg);
   outline: 1px dashed var(--rule);
   outline-offset: -1px;
 }
@@ -721,6 +696,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+}
+.cm-ph.is-soon {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .cm-ph .meta {
   color: var(--fg);
@@ -1210,22 +1190,50 @@
 .split-mask {
   display: block;
 }
+/* The display line-height is tighter than the type, so a mask cut to the line
+   trims the tails of g, p and y. The extra room is taken back by the margin. */
+.split-mask-mask {
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
 
 @media (prefers-reduced-motion: reduce) {
   /* No pinning runs, so the track lays itself out rather than relying on
      scroll to move it. The page at rest is the whole page. */
   .track-vp {
     height: auto;
+    padding-top: 0;
     display: block;
   }
   .track {
     width: auto;
+    padding-right: var(--gutter);
     flex-direction: column;
     gap: clamp(2.5rem, 7vw, 4rem);
   }
   .card {
     width: 100%;
     max-width: 34rem;
+  }
+
+  /* The loop stands still as a wrapped list, without its second copy. */
+  .skill-loop {
+    margin-inline: 0;
+    cursor: auto;
+    user-select: auto;
+    touch-action: auto;
+  }
+  .skill-track {
+    animation: none;
+    width: auto;
+  }
+  .skill-set {
+    flex-wrap: wrap;
+    row-gap: 2rem;
+  }
+  .skill-set[aria-hidden],
+  .skill-pause {
+    display: none;
   }
 
   *,

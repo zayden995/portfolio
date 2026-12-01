@@ -39,9 +39,9 @@ grep -rn "\[" src/data/
 | File | What's in it |
 | --- | --- |
 | `src/data/site.ts` | Name, course, location, timezone, email, the hero, nav, contact links |
-| `src/data/about.ts` | The statement and its four counters, bio, pillars, candidature table, skills cards |
+| `src/data/about.ts` | Bio, pillars, skills table and cards |
 | `src/data/involvements.ts` | Involvements: SOCC, SOCA and the temple — each one's roles, group photo, and events with their details and photos |
-| `src/data/projects.ts` | The projects track (hidden for now): heading, lede, and each project |
+| `src/data/projects.ts` | The projects track: heading, lede, and each project |
 | `src/data/types.ts` | The shape of a project card. No content — leave it alone unless the card changes |
 
 The site is deployed on Vercel at https://zaydenchua-portfolio.vercel.app.
@@ -79,7 +79,7 @@ photo, and its events:
   is one entry in an event's `photos`. The section's scroll length grows with
   the photo count on its own
 - **An entry does not have to be a dated event.** The temple is told as what it
-  does — four entries, each a category. A commitment can set `listLabel`
+  does — three entries, each a category. A commitment can set `listLabel`
   (`'What we do'`) to replace the "N events" heading, and an entry's `year` is
   just a short left-hand label, so `'01'` works as well as `'2026'`. Put the
   items inside a category in its `specs` rows (e.g. a *Camps* row)
@@ -88,7 +88,8 @@ photo, and its events:
 - `photos` show one after another in the frame, in the order given. Until an
   event has one, the desktop frame shows a marked `[PHOTO]` placeholder named
   after the event, so it still gets its own transition; the stacked layout
-  shows nothing there
+  shows nothing there. Set `comingSoon: true` on an event that has not happened
+  yet and the placeholder says *Coming soon*, centred, instead
 - `group` opens the commitment full-screen. Leave it `null` until you have one;
   a marked `[GROUP PHOTO]` field shows in its place
 - Put substance in the blurb. "Planned a three-day camp for 120 juniors" says
@@ -96,13 +97,18 @@ photo, and its events:
 
 ### Projects
 
-Projects use the card in `types.ts`: `name`, `blurb`, `image`, `imageAlt`, and a
-`specs` table of four rows. A `Year` row is echoed in the card's corner.
+Projects use the card in `types.ts`: `name`, `blurb`, `image`, `imageAlt`,
+`href`, and a `specs` table of four rows. The picture links to `href` in a new tab. A `Year` row is echoed in the card's corner.
 
 ### Photos
 
 Photos live in `src/assets/photos/` so Astro can optimise them — it serves
 WebP at several sizes and lazy-loads everything except the hero portrait.
+
+Originals are in Google Drive, synced by Google Drive for desktop to
+`G:\My Drive\portfolio website pictures`. Put new photos there with the event
+and year in the file name; Claude checks the folder each session (see
+`CLAUDE.md`).
 
 To use a new one:
 
@@ -120,16 +126,15 @@ each. Straight-from-camera files are 10–15 MB and would bloat a public repo
 for good. Resizing also drops the EXIF block, which on phone photos can carry
 the GPS location. Group photos fill the screen and event
 photos fill a landscape frame, so both crop — keep the subject near the middle.
-Project cards crop to 4:5.
+Project screenshots are named `project-<name>.jpg`: each site's home screen at
+16:10 (1600×1000), the shape of the card's picture. Only very short screens crop
+them, from the bottom.
 
-Projects is currently **hidden from the page** — its three entries are still
-placeholders, so the section is not rendered and not in the nav. The data and
-its generated images in `src/assets/placeholders/` are untouched, waiting.
-The four Skills cards also use generated placeholders from that folder
-(`skill-01`…`skill-04`) until real photos are chosen; they are imported at the
-top of `Skills.astro`.
-To bring it back, see the comment in `src/pages/index.astro`. Delete a
-placeholder JPEG once nothing imports it.
+The Skills cards reuse event photos, imported with their crop at the top of
+`Skills.astro`. A card in `about.ts` picks one by its key. The table above
+them is `skills.technical`: one `{ skill, usedIn }` row each. The
+cards loop sideways on a CSS animation (45s in `global.css`), can be dragged or
+swiped, stop with the Pause button, and stand still under reduced motion.
 
 #### Choosing what a crop keeps
 
@@ -198,13 +203,9 @@ One page, `src/pages/index.astro`, composing one component per section from
 | Hero | dark | — |
 | About (“About me.”) | light | ✓ |
 | Involvements | dark | ✓ |
-| Statement (“It is never really about the event.”) | light | — |
-| Skills | dark | ✓ |
+| Skills | light | ✓ |
+| Projects | dark | ✓ |
 | Contact | light | ✓ |
-
-Projects is hidden. Restoring it between Skills and Contact means re-theming:
-it becomes light and Contact goes back to dark. The comment in `index.astro`
-says so at the point of use.
 
 Dark and light must alternate — the switch between them is the page's only
 accent. **If you reorder sections, re-check each one's theme**, set by the
@@ -247,9 +248,7 @@ What `motion.ts` drives:
 | `#hero` | The headline drifts up on scroll; the portrait rises in on arrival, then stays still |
 | `[data-split]` | Headings rise into view line by line |
 | `[data-reveal]` | Fades up on arrival |
-| `[data-count]` | Counters run up to their value |
-| `.blueprint` | The candidature drawing assembles itself |
-| `[data-track]` | Pins a track and moves it sideways (Projects, hidden) |
+| `[data-track]` | Pins a track and moves it sideways (Projects) |
 | `[data-commitments]` | Group-photo openers grow and hold; the held frame steps through each event's photos |
 | `[data-clock]` | Live clock — runs even with reduced motion |
 
@@ -266,7 +265,10 @@ event's details and photos — the page at rest is the whole page.
 - A track pins and scrolls sideways only on screens wider than 860px. Below
   that, the cards stack vertically
 - A track whose cards already fit the screen does not pin — there would be
-  nothing to scroll
+  nothing to scroll. Four project cards pin briefly at laptop widths and fit
+  without pinning from about 1800px wide
+- The card picture's height is capped so a pinned card stays below the nav; on
+  short screens the picture shrinks rather than the text
 
 ### Involvements
 

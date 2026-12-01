@@ -15,16 +15,22 @@ const year = item.specs.find((spec) => spec.label.toLowerCase() === 'year')?.val
 ---
 
 <article class="card">
-  <div class="card-img">
+  <a
+    class="card-img"
+    href={item.href}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={`Visit ${item.name} (opens in a new tab)`}
+  >
     <Image
       src={item.image}
       alt={item.imageAlt}
-      widths={[320, 540, 860]}
+      widths={[400, 800, 1200]}
       sizes="(max-width: 860px) 100vw, 24rem"
       loading="lazy"
-      data-card-img
     />
-  </div>
+    <span class="meta card-visit" aria-hidden="true">Visit site ↗</span>
+  </a>
 
   <div class="card-body">
     <div class="card-eyebrow">

@@ -35,6 +35,16 @@ What goes where:
 If a change makes something in either file wrong, fix it — do not leave stale
 sections for later. When finishing, say which of the two files were updated.
 
+## New photos — check Drive at the start of every session
+
+Zayden keeps site photos in Google Drive, synced to this PC at
+`G:\My Drive\portfolio website pictures`. At the start of each session, compare
+that folder with *Drive photos already used* in `HANDOFF.md` and tell him what
+is new. Copy a file to a scratch folder, resize it and strip its metadata (see
+*Photos* in `README.md`), then wire it in and add it to that list. Never write
+to or delete from the Drive folder. Ask when the event is unclear. If `G:` is
+missing, ask him to open Google Drive for desktop.
+
 ## Working with Zayden (Preferences)
 
 How Zayden likes to work, learned from earlier sessions. Follow these unless he

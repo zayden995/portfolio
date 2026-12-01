@@ -143,45 +143,6 @@ function heroParallax(ease: string) {
     .to([foot, cue], { autoAlpha: 0, ease: 'none' }, 0);
 }
 
-function counters() {
-  document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
-    const end = Number.parseInt(el.dataset.count ?? '0', 10);
-    if (!Number.isFinite(end)) return;
-    const suffix = el.dataset.suffix ?? '';
-
-    const obj = { v: 0 };
-    el.textContent = `0${suffix}`;
-    gsap.to(obj, {
-      v: end,
-      duration: 1.5,
-      ease: 'power2.out',
-      onUpdate: () => {
-        el.textContent = `${Math.round(obj.v)}${suffix}`;
-      },
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-    });
-  });
-}
-
-/** The candidature drawing assembles itself once, on arrival. */
-function blueprint(ease: string) {
-  const svg = document.querySelector<SVGSVGElement>('.blueprint');
-  if (!svg) return;
-
-  const baseline = svg.querySelector('[data-draw]');
-  const bar = svg.querySelector('[data-grow]');
-  const nowLine = svg.querySelector('[data-now-line]');
-  const nowDot = svg.querySelector('[data-now-dot]');
-  const nowLabel = svg.querySelector('[data-now-label]');
-
-  gsap
-    .timeline({ scrollTrigger: { trigger: svg, start: 'top 80%', once: true } })
-    .from(baseline, { scaleX: 0, transformOrigin: 'left center', duration: 1.1, ease })
-    .from(bar, { scaleX: 0, transformOrigin: 'left center', duration: 1.2, ease }, 0.25)
-    .from(nowLine, { scaleY: 0, transformOrigin: 'center bottom', duration: 0.7, ease }, 0.9)
-    .from([nowDot, nowLabel], { autoAlpha: 0, duration: 0.5, ease: 'power2.out', stagger: 0.06 }, 1.1);
-}
-
 /**
  * Involvements, held. `.is-staged` switches global.css to the held layout;
  * this drives it. Everything it changes is undone in the returned cleanup, so
@@ -390,8 +351,6 @@ export function initMotion() {
   splitReveals(EASE);
   reveals(EASE);
   heroParallax(EASE);
-  counters();
-  blueprint(EASE);
 
   const mm = gsap.matchMedia();
 
@@ -416,7 +375,7 @@ export function initMotion() {
          distance — a section that looks stuck. Those sit centred instead. */
       if (distance() <= 0) return;
 
-      const tween = gsap.to(track, {
+      gsap.to(track, {
         x: () => -distance(),
         ease: 'none',
         scrollTrigger: {
@@ -428,28 +387,6 @@ export function initMotion() {
           invalidateOnRefresh: true,
           anticipatePin: 1,
         },
-      });
-
-      /* Each photo drifts inside its frame against the track's direction —
-         what keeps a sideways run from feeling like one rigid sheet. */
-      track.querySelectorAll<HTMLElement>('[data-card-img]').forEach((img) => {
-        const frame = img.parentElement;
-        if (!frame) return;
-        gsap.fromTo(
-          img,
-          { xPercent: -8 },
-          {
-            xPercent: 8,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: frame,
-              containerAnimation: tween,
-              start: 'left right',
-              end: 'right left',
-              scrub: true,
-            },
-          },
-        );
       });
     });
   });

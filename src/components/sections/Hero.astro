@@ -8,7 +8,14 @@ import portrait from '../../assets/photos/portrait.jpg';
   <div class="hero-stage">
     <div class="hero-title">
       <h1 class="display d-xl" data-split>
-        {hero.statement.join(' ')}
+        {/* Explicit breaks: SplitText runs before the webfont lands, so left to
+            wrap on its own it locks in the fallback font's line breaks. */}
+        {hero.statement.map((line, i) => (
+          <>
+            {i > 0 && <br />}
+            {line}
+          </>
+        ))}
       </h1>
       <p class="hero-intro lede" data-hero-intro>{hero.intro}</p>
 

@@ -24,6 +24,11 @@ import soccFocGroup from '../assets/photos/socc-foc-group.jpg';
 import soccFocFlagMaking from '../assets/photos/socc-foc-flag-making.jpg';
 import soccFocFlagWaving from '../assets/photos/socc-foc-flag-waving.jpg';
 
+import soccMovieNight2025 from '../assets/photos/socc-movie-night-2025-banner.jpg';
+import soccMovieNight2026 from '../assets/photos/socc-movie-night-2026-banner.jpg';
+import soccShirtSales from '../assets/photos/socc-shirt-sales-banner.jpg';
+import soccScreamfest from '../assets/photos/socc-screamfest-group.jpg';
+
 import socaMcGroup from '../assets/photos/soca-mc-group.jpg';
 import socaOpenHouseGroup from '../assets/photos/soca-open-house-group.jpg';
 import socaOpenHouseSelfie from '../assets/photos/soca-open-house-selfie.jpg';
@@ -32,10 +37,13 @@ import socaSpxhpOcGroup from '../assets/photos/soca-spxhp-workshop-oc-group.jpg'
 import socaIndustryConnectGroup from '../assets/photos/soca-industry-connect-group.jpg';
 import socaIndustryConnectEmcees from '../assets/photos/soca-industry-connect-emcees.jpg';
 
+import templeGroup from '../assets/photos/temple-group.jpg';
 import templeAcampGroup from '../assets/photos/temple-acamp-group.jpg';
 import templeFtjdyGroup from '../assets/photos/temple-ftjdy-group.jpg';
 import templePta12Apr from '../assets/photos/temple-pta-12-apr.jpg';
 import templePta20Sep from '../assets/photos/temple-pta-20-sep.jpg';
+import templeTaiwanAirport from '../assets/photos/temple-taiwan-airport.jpg';
+import templeTaiwanGroup from '../assets/photos/temple-taiwan-group.jpg';
 
 export type Photo = {
   src: ImageMetadata;
@@ -58,6 +66,8 @@ export type CommitmentEvent = {
   specs: { label: string; value: string }[];
   /** Shown in the frame one after another, in this order. */
   photos: Photo[];
+  /** Not held yet: its empty frame and photo count say "Coming soon". */
+  comingSoon?: boolean;
 };
 
 export type Commitment = {
@@ -82,18 +92,6 @@ export const involvementsSection = {
   heading: 'Involvements.',
 } as const;
 
-const BLURB =
-  '[One or two sentences on what this event was and what you did on it. About thirty words.]';
-
-const CATEGORY_BLURB =
-  '[One or two sentences on what this is and what you do in it. About thirty words.]';
-
-const specs = () => [
-  { label: 'Role', value: '[Your role]' },
-  { label: 'Scale', value: '[How many people]' },
-  { label: 'Outcome', value: '[What it achieved]' },
-];
-
 export const commitments: Commitment[] = [
   {
     name: 'School of Computing Club',
@@ -102,26 +100,51 @@ export const commitments: Commitment[] = [
     roles: ['Admin Subcommittee', 'Project Head'],
     group: { src: soccMcGroup, alt: 'The SOCC committee outdoors', focus: '50% 35%' },
     events: [
-      { name: 'Movie Night', year: '2025', blurb: BLURB, specs: specs(), photos: [] },
-      { name: 'Shirt Sales', year: '2025', blurb: BLURB, specs: specs(), photos: [] },
-      { name: 'Sustainability Hackathon', year: '2025', blurb: BLURB, specs: specs(), photos: [] },
+      {
+        name: 'Movie Night',
+        year: '2025',
+        blurb: 'I took the meeting minutes and created the sign-up and feedback forms.',
+        specs: [{ label: 'Role', value: 'Admin OC' }],
+        photos: [{ src: soccMovieNight2025, alt: 'The 2025 movie night banner, listing three films' }],
+      },
+      {
+        name: 'Shirt Sales',
+        year: '2025',
+        blurb: 'I created the sales and feedback forms.',
+        specs: [{ label: 'Role', value: 'Admin OC' }],
+        photos: [{ src: soccShirtSales, alt: 'The SOC Merch shirt sales banner, with four shirt colours' }],
+      },
       {
         name: 'Hearts & Homies',
         year: '2026',
-        blurb: BLURB,
-        specs: specs(),
+        blurb: 'I took the meeting minutes and created the sign-up and feedback forms.',
+        specs: [{ label: 'Role', value: 'Admin OC' }],
         photos: [{ src: soccHeartsAndHomies, alt: 'A club social' }],
       },
       {
         name: 'Freshman Orientation Camp',
         year: '2026',
-        blurb: BLURB,
-        specs: specs(),
+        blurb: 'I planned the event timeline and activities, trained the game masters and group leaders, and worked on the risk assessment.',
+        specs: [{ label: 'Role', value: 'Socials' }],
         photos: [
           { src: soccFocGroup, alt: 'Orientation participants and facilitators in a lecture theatre', focus: '32% 50%' },
           { src: soccFocFlagMaking, alt: 'Two students drawing on a group flag' },
           { src: soccFocFlagWaving, alt: 'A team waving its flag outdoors during an orientation game' },
         ],
+      },
+      {
+        name: 'Movie Night',
+        year: '2026',
+        blurb: 'I planned the event, and led and guided its organising committee.',
+        specs: [{ label: 'Role', value: 'Vice-Camp Chief' }],
+        photos: [{ src: soccMovieNight2026, alt: 'The Beyond the Horizon movie night banner' }],
+      },
+      {
+        name: 'SP ScreamFest',
+        year: '2026',
+        blurb: 'I planned the event timeline and activities.',
+        specs: [{ label: 'Role', value: 'Event OC' }],
+        photos: [{ src: soccScreamfest, alt: 'The SP ScreamFest team posing together', focus: '50% 64%' }],
       },
     ],
   },
@@ -135,19 +158,18 @@ export const commitments: Commitment[] = [
       {
         name: 'SP Open House',
         year: '2026',
-        blurb: BLURB,
-        specs: specs(),
+        blurb: 'I publicised the event.',
+        specs: [{ label: 'Role', value: 'Publicity OC' }],
         photos: [
           { src: socaOpenHouseGroup, alt: 'The School of Computing Open House team in the atrium', focus: '38% 50%' },
           { src: socaOpenHouseSelfie, alt: 'Four Open House helpers in SOC shirts', focus: '33% 50%' },
         ],
       },
-      { name: 'DSTA BrainHack', year: '2026', blurb: BLURB, specs: specs(), photos: [] },
       {
         name: 'SPxHP Workshop',
         year: '2026',
-        blurb: BLURB,
-        specs: specs(),
+        blurb: 'I publicised the event.',
+        specs: [{ label: 'Role', value: 'Publicity OC' }],
         photos: [
           { src: socaSpxhpGroup, alt: 'Workshop attendees and organisers in a lecture hall', focus: '0% 50%' },
           { src: socaSpxhpOcGroup, alt: 'The workshop organising committee in a function room', focus: '50% 37%' },
@@ -156,12 +178,20 @@ export const commitments: Commitment[] = [
       {
         name: 'Industry Connect',
         year: '2026',
-        blurb: BLURB,
-        specs: specs(),
+        blurb: 'I emceed the event.',
+        specs: [{ label: 'Role', value: 'Emcee' }],
         photos: [
           { src: socaIndustryConnectGroup, alt: 'The Industry Connect team on stage', focus: '44% 50%' },
           { src: socaIndustryConnectEmcees, alt: 'Two emcees at the podium at Industry Connect', focus: '50% 37%' },
         ],
+      },
+      {
+        name: 'SP Open House',
+        year: '2027',
+        blurb: 'Making sure the event runs, and guiding the lead facilitators as they lead the volunteers and speakers.',
+        specs: [{ label: 'Role', value: 'Deputy Coordinator' }],
+        photos: [],
+        comingSoon: true,
       },
     ],
   },
@@ -170,55 +200,44 @@ export const commitments: Commitment[] = [
     short: 'Temple',
     since: '2012',
     roles: ['Member & volunteer'],
-    group: null,
+    group: { src: templeGroup, alt: 'Temple volunteers and children posing together in a hall', focus: '50% 45%' },
     listLabel: 'What we do',
     events: [
       {
         name: 'Giving back to the community',
         year: '01',
-        blurb: CATEGORY_BLURB,
+        blurb: 'Every Sunday, I volunteer to teach kids academics and morals.',
         specs: [
-          { label: 'Role', value: '[Your role]' },
-          { label: 'Who it serves', value: '[Who it serves]' },
-          { label: 'How often', value: '[How often]' },
-        ],
-        photos: [{ src: templeFtjdyGroup, alt: 'A group of temple volunteers in white polos in front of the shrine' }],
-      },
-      {
-        name: 'Tutoring kids',
-        year: '02',
-        blurb: CATEGORY_BLURB,
-        specs: [
-          { label: 'Role', value: '[Your role]' },
-          { label: 'Who it serves', value: 'Kids [age range]' },
-          { label: 'Covers', value: 'Academic and moral' },
+          { label: 'Role', value: 'Volunteer' },
+          { label: 'Who it serves', value: 'Kids aged 10–16' },
+          { label: 'How often', value: 'Every Sunday' },
         ],
         photos: [
+          { src: templeFtjdyGroup, alt: 'A group of temple volunteers in white polos in front of the shrine' },
           { src: templePta12Apr, alt: 'Presenting a slide on the four key habits', focus: '29% 50%' },
           { src: templePta20Sep, alt: 'Presenting a slide on values in everyday life', focus: '0% 50%' },
         ],
       },
       {
         name: 'Annual events',
-        year: '03',
-        blurb: CATEGORY_BLURB,
-        specs: [
-          { label: 'Camps', value: 'A camp · B camp · C camp' },
-          { label: 'Food fairs', value: '[Food fair names]' },
-          { label: 'Role', value: '[Your role] (Facilitator at A camp)' },
-        ],
+        year: '02',
+        blurb: 'I help at the food stalls during the food fairs, and have been a facilitator at A camp.',
+        specs: [{ label: 'Role', value: 'Food stall helper, facilitator' }, { label: 'Camps', value: 'A camp · B camp · C camp' }],
         photos: [{ src: templeAcampGroup, alt: 'Facilitators and children holding painted badges at a camp', focus: '45% 50%' }],
       },
       {
         name: 'Overseas trips',
-        year: '04',
-        blurb: CATEGORY_BLURB,
+        year: '03',
+        blurb: 'I joined the Taiwan trip, visiting temples to learn more about culture and morals. The temple also runs trips to other countries.',
         specs: [
-          { label: 'Role', value: '[Your role]' },
-          { label: 'Where', value: '[Where]' },
-          { label: 'How often', value: '[How often]' },
+          { label: 'Joined', value: 'Taiwan (2024)' },
+          { label: 'Other trips', value: 'UK · India · Australia' },
+          { label: 'How often', value: 'Annually' },
         ],
-        photos: [],
+        photos: [
+          { src: templeTaiwanAirport, alt: 'Four travellers at the airport before the Taiwan trip', focus: '85% 50%' },
+          { src: templeTaiwanGroup, alt: 'Four people by a lily pond and autumn trees in Taiwan', focus: '50% 70%' },
+        ],
       },
     ],
   },
