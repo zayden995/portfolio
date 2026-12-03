@@ -10,6 +10,10 @@ interface Props {
 
 const { title = site.title, description = site.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Link-preview picture: a screenshot of the hero as it first loads, in
+// public/. Without it, LinkedIn and others pick the first big image they
+// find on the page, which is the portrait. Retake it if the hero changes.
+const ogImage = new URL('/og-image.jpg', Astro.site);
 ---
 
 <!doctype html>
@@ -27,7 +31,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1440" />
+    <meta property="og:image:height" content="756" />
+    <meta property="og:image:alt" content={`${site.name}'s portfolio homepage`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#312726" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,6 +1,6 @@
 # Handoff — Zayden Chua portfolio
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 
 > **Update this file and `README.md` after every relevant change**, in the same
 > task, before calling the work done. `CLAUDE.md` defines what counts as
@@ -29,7 +29,10 @@ photography carrying the page, and slow, settled scroll-driven motion.
 ## Current state
 
 **Committed and pushed 2026-12-02** as *Restore Projects, rework Skills, and add
-real event content*, on top of `414f8a9`. Zayden looked through it first.
+real event content* (`fa96d38`), on top of `414f8a9`. Live on Vercel and checked
+there: no console errors, carousel drag and swipe work. Zayden closed the session
+on 2026-12-02 and will return when something needs updating; no agenda set. This
+note was written after the push, so it is uncommitted.
 
 Build is clean (`astro check`: 0 errors, 0 warnings, 0 hints). Checked in
 headless Chrome against the production build at 1280×720, 1440×900, 1920×1080,
@@ -177,6 +180,7 @@ square brackets: `grep -rn "\[" src/data/`
 | `src/lib/motion.ts` | **All scroll motion.** Single entry: `initMotion()` |
 | `src/styles/global.css` | Tokens, section themes, every component's CSS |
 | `src/assets/photos/` | Real photos named `<group>-<event>-<what>.jpg`, processed by `astro:assets`. See *Photos added 2026-10-05* |
+| `public/og-image.jpg` | Link-preview picture (hero screenshot). Retake when the hero changes |
 | `tools/crop-tool.html` | Standalone dev page for choosing each photo's `focus`; not part of the site build |
 | `README.md` | The manual: running, editing content, how the pieces work. Kept current |
 | `CLAUDE.md` | Loaded by every Claude Code session started in this folder. Holds the rule to keep this file and the README current, and Zayden's working preferences under **Working with Zayden (Preferences)** |
@@ -186,6 +190,19 @@ square brackets: `grep -rn "\[" src/data/`
 ---
 
 ## What changed
+
+### Link preview picture (2026-12-03)
+
+Zayden noticed LinkedIn previewed the site with his portrait: with no
+`og:image`, it took the first large image on the page. Added
+`public/og-image.jpg`, a 1440×756 screenshot of the hero after the arrival
+animation (headline, intro, portrait and the four facts), taken in headless
+Chrome from the production build, plus `og:image` (with size and alt) and
+`twitter:image` tags in `BaseLayout.astro`. It is a fixed file: **retake it if
+the hero changes** (steps in README *Link previews*). Showing the entire
+scrolling page was not attempted — at preview-card size it would be
+unreadable. **Uncommitted.** After pushing, LinkedIn's cached preview needs a
+refresh through Post Inspector.
 
 ### Projects restored, events updated (2026-12-01)
 
@@ -628,8 +645,15 @@ back.
 
 ## What should be done next
 
-### Outstanding — 2026-12-01
+### Outstanding — 2026-12-02
 
+- **LCK Tech link:** `scanlah.lck.com.sg` did not resolve on 2026-12-02 (it did the
+  day before). Re-check; if still down, get a new address from Zayden. The card's
+  link and its *Live at* row both use it
+- **Link previews:** picture added 2026-12-03 (see *What changed*), not yet
+  pushed. The browser title still says "planning, publicity, operations", which
+  he kept
+- **Shirt Sales banner** is low resolution; a larger export would fix it
 - **Photos still missing:** SP Open House 2027 only, marked *Coming soon*. Set its
   photos and remove `comingSoon` once it has happened
 - **Copy:** all event and project text now comes from Zayden's own notes of

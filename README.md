@@ -189,6 +189,19 @@ pretending to deliver.
 The local-time clock reads `timezone` from `site.ts`, and "Based in" reads
 `location`.
 
+### Link previews
+
+When the site is shared on LinkedIn, WhatsApp and the like, the preview card
+uses `public/og-image.jpg`: a 1440×756 screenshot of the hero as it first
+loads. `BaseLayout.astro` points `og:image` and `twitter:image` at it; the
+title and description come from `site.ts`.
+
+The picture is a fixed file, so **retake it whenever the hero changes**: build,
+serve with `npm run preview`, wait for the arrival animation to finish, and
+screenshot the top of the page in a 1440×756 window. Social sites cache
+previews; after a push, paste the URL into LinkedIn's Post Inspector
+(linkedin.com/post-inspector) to make it fetch the new one.
+
 ---
 
 ## How it's put together
