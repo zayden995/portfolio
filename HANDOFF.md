@@ -1,6 +1,6 @@
 # Handoff — Zayden Chua portfolio
 
-Last updated: 2026-12-03
+Last updated: 2026-12-17
 
 > **Update this file and `README.md` after every relevant change**, in the same
 > task, before calling the work done. `CLAUDE.md` defines what counts as
@@ -106,7 +106,7 @@ was discarded deliberately and is gone.
 | Tailwind CSS | 4.3 | Tokens via `@theme`, some utilities |
 | GSAP (ScrollTrigger, SplitText, CustomEase) | 3.15 | All scroll-driven motion |
 | Lenis | 1.3 | Smooth scrolling, driving ScrollTrigger |
-| Motion (Framer Motion) | 13.3 | Mobile nav panel, form feedback |
+| Motion (Framer Motion) | 13.3 | Form feedback only (the menu moved to GSAP on 2026-12-17) |
 
 Removed in this rebuild: `animejs`, `@react-spring/web`.
 
@@ -119,23 +119,28 @@ One page, `src/pages/index.astro`. Sections in order, with their theme:
 
 | Section | id | Theme | In nav | Content |
 | --- | --- | --- | --- | --- |
-| Hero | `hero` | espresso | — | Statement, intro, portrait, four facts, scroll cue |
-| About | `about` | cream | About | “About me.” — bio, four pillars |
-| Involvements | `involvements` | espresso | Involvements | SOCC, SOCA, the temple: group-photo opener, then a held photo frame beside the event list |
-| Skills | `skills` | cream | Skills | Skills table, then a continuous loop of five soft-skill cards |
-| Projects | `projects` | espresso | Projects | Four project cards in a sideways track |
-| Contact | `contact` | cream | Contact | Form, email/socials, local time, based in |
+| Hero | `hero` | ink | — | Statement, intro, portrait, four facts, scroll cue |
+| About | `about` | ice | About | “About me.” — bio, four pillars |
+| Involvements | `involvements` | ink | Involvements | SOCC, SOCA, the temple: group-photo opener, then a held photo frame beside the event list |
+| Skills | `skills` | ice | Skills | Skills table, then a continuous loop of five soft-skill cards |
+| Projects | `projects` | ink | Projects | Four project cards in a sideways track |
+| Contact | `contact` | oxblood | Contact | Form, email/socials, local time, based in |
 
-Themes must alternate. **Reordering sections means re-checking the theme of
+Ink and ice must alternate; Contact is oxblood and stays last. **Reordering sections means re-checking the theme of
 each one** — two adjacent sections of the same theme lose their boundary.
 
 ### Design system
 
 All tokens live at the top of `src/styles/global.css`.
 
-- **Palette:** espresso `#312726`, cream `#fff8ed`, stone `#7a716e`. No third
-  hue — the inversion between sections is the accent. Each section takes
-  `.t-dark` or `.t-light`, which set `--bg`, `--fg`, `--mut`, `--rule`, `--field`
+- **Palette (Obsidian, 2026-12-17):** ink `#111217`, ice `#dfe5eb`, racing red
+  `#ef233c`, oxblood `#4a0f1a` (Contact), and `#07080a` for text on red. Each section takes `.t-dark`,
+  `.t-light` or `.t-accent` (Contact only), which set `--bg`, `--fg`, `--mut`,
+  `--rule`, `--field` and `--hover` (the link hover colour, red everywhere)
+- **Red is used for:** the first sentence under a heading (`.ds`, split off by
+  `firstSentence()` in `src/lib/text.ts` — the wording is untouched), link
+  hovers, the menu button on dark sections and Contact, and Contact's Send
+  button
 - **Type:** Archivo, one family across its width axis — `wdth 125 / wght 700`
   for display, `wdth 112` for body, `wdth 100` tracked uppercase for meta.
   Loaded from Google Fonts with the `wdth` axis requested explicitly
@@ -167,9 +172,9 @@ square brackets: `grep -rn "\[" src/data/`
 | --- | --- |
 | `src/components/sections/Involvements.astro` | Involvements: openers, event rows (details, photos, or a desktop-only `[PHOTO]` placeholder), and the desktop-only stage (frame ground, progress line, caption) |
 | `src/components/TrackSection.astro` | One pinned horizontal track. Its `intro` prop was removed with Involvements |
-| `src/components/TrackCard.astro` | One card: image, eyebrow, name, blurb, spec table |
+| `src/components/TrackCard.astro` | One card: image, year, name, blurb, spec table. The "Project" eyebrow label is hidden by CSS since 2026-12-17 |
 | `src/components/sections/*.astro` | One file per section. `Projects` is a thin wrapper around `TrackSection` |
-| `src/components/Nav.tsx` | React island. Five anchors, mobile panel, theme inversion |
+| `src/components/Nav.tsx` | React island. Name mark, round three-line menu button, and the panel it grows into (GSAP clip-path). Button colour follows the section under it |
 | `src/components/ContactForm.tsx` | React island. Validates and posts to Formspree |
 
 ### Plumbing
@@ -177,7 +182,8 @@ square brackets: `grep -rn "\[" src/data/`
 | File | Notes |
 | --- | --- |
 | `src/layouts/BaseLayout.astro` | Head, font link, nav, single motion entry |
-| `src/lib/motion.ts` | **All scroll motion.** Single entry: `initMotion()` |
+| `src/lib/motion.ts` | **All scroll motion**, plus the heading letter push and portrait tilt. Single entry: `initMotion()` |
+| `src/lib/text.ts` | `firstSentence()`: splits off a lede's first sentence so it can be set in red |
 | `src/styles/global.css` | Tokens, section themes, every component's CSS |
 | `src/assets/photos/` | Real photos named `<group>-<event>-<what>.jpg`, processed by `astro:assets`. See *Photos added 2026-10-05* |
 | `public/og-image.jpg` | Link-preview picture (hero screenshot). Retake when the hero changes |
@@ -191,6 +197,58 @@ square brackets: `grep -rn "\[" src/data/`
 
 ## What changed
 
+### Obsidian palette, morphing menu, interactive headings (2026-12-17)
+
+Built from Zayden's picks in the preview artifacts "Portfolio motion preview"
+(https://claude.ai/artifact/4a55130f-5045-4445-8678-9ed8ef97a595) and "Portfolio
+menu and accent preview" (https://claude.ai/artifact/WzwgRXozbGK4UWV5igMN8d).
+He approved the final preview before the build.
+
+- **Colours:** espresso and cream replaced by ink `#111217` and ice `#dfe5eb`,
+  with racing red `#ef233c` as an accent ("Bold": the Contact section is red).
+  Favicon, `theme-color` and the skip link follow. The link-preview picture
+  was retaken
+- **Red description:** the first sentence of the hero intro, the About bio,
+  and the Skills and Projects ledes is red. The full stops are no longer the
+  accent. Red text is below the 4.5:1 reading guideline (about 4.4:1 on ink,
+  3.3:1 on ice); Zayden was told and chose it
+- **Hover:** links turn red on hover; on the red Contact section they turn ice
+- **Headings:** every `[data-split]` heading (hero and section titles) now
+  flies in letter by letter from scattered positions ("Medium"), replacing
+  the line-mask rise. Once home, letters near the mouse are pushed away and
+  drift back. Mouse only, off under reduced motion
+- **Portrait tilt:** the hero portrait leans toward the mouse (up to 8°)
+- **Menu:** the old top bar of links and the full-screen mobile panel are
+  gone. A 46px round button with three lines sits top right on every screen
+  (red on ink sections, ink on ice and on red). Pressing it grows it, by a
+  clip-path, into a rounded ice panel on the right: section links (the current
+  one grey, hover red), a red round close button, Email/LinkedIn/GitHub, and a
+  Contact photo card (`socc-foc-group.jpg`). Scrim click, Escape and Close shut
+  it; focus moves into the panel and back to the button; Lenis stops while it
+  is open. The menu now uses GSAP, so Framer Motion is left only in the form
+- **Fewer lines:** dividers between the hero facts, the line above each
+  project card's label row, the "Project" label itself and the spec-table rules
+  are gone
+- **Banners re-padded:** the Movie Night 2025/2026 and Shirt Sales banners had
+  the old espresso baked into their 4:3 padding, which showed as brown. Redone
+  from the Drive originals on ink `#111217`, same sizes. Any future padded
+  image must use the current section colour
+- **Contact is oxblood, not red:** Zayden found the full red section too
+  glaring and picked oxblood `#4a0f1a` from
+  https://claude.ai/artifact/9SHXDrMibNJmunfXLdZN8b (also offered: deep red,
+  ice with red details, graphite with red heading). Ice text, red Send button,
+  red menu button and link hovers
+- **Menu tweaks after review:** the panel links were in Archivo's narrow cut
+  (as in the reference) and looked unlike the rest; they now use the heading
+  setting (`wdth 125`, `wght 700`). Zayden did not want the group photo on the
+  Contact card, so it is plain oxblood until he picks another photo (see the
+  comment in `BaseLayout.astro`)
+- **Anchor links** are handled by one document listener in `motion.ts`, so
+  links rendered by React (the panel) scroll through Lenis too
+- Checked in headless Chrome at 1440×900 and 390×800, and with reduced motion:
+  menu open/close/Escape/links/card, focus, button colours per section, red
+  hovers, letter push, tilt, no sideways overflow, no console errors
+
 ### Link preview picture (2026-12-03)
 
 Zayden noticed LinkedIn previewed the site with his portrait: with no
@@ -201,8 +259,10 @@ Chrome from the production build, plus `og:image` (with size and alt) and
 `twitter:image` tags in `BaseLayout.astro`. It is a fixed file: **retake it if
 the hero changes** (steps in README *Link previews*). Showing the entire
 scrolling page was not attempted — at preview-card size it would be
-unreadable. **Uncommitted.** After pushing, LinkedIn's cached preview needs a
-refresh through Post Inspector.
+unreadable. **Committed and pushed 2026-12-03** as `8c254d8`; Vercel serves
+`/og-image.jpg` and the live page carries the tag. LinkedIn's cached preview
+needs a refresh through Post Inspector. This note was written after the push,
+so it is uncommitted.
 
 ### Projects restored, events updated (2026-12-01)
 
@@ -415,13 +475,13 @@ history and the remote.
 
 ### Motion architecture
 
-One rule: **scrubbed to scroll position → GSAP; everything else → Framer
-Motion.** GSAP runs from one module; Framer Motion only appears inside the two
-React islands. Lenis drives ScrollTrigger via the GSAP ticker rather than
+One rule: **scrubbed to scroll position → GSAP**. Since 2026-12-17 the heading
+and portrait hovers (in `motion.ts`) and the menu panel (in `Nav.tsx`) are GSAP
+too; Framer Motion is left only in the contact form's feedback. Lenis drives ScrollTrigger via the GSAP ticker rather than
 running beside it.
 
-What GSAP does: the hero (headline drift on scroll; the portrait only rises in on load), SplitText line
-reveals, `data-reveal` entrances, the Projects
+What GSAP does: the hero (headline drift on scroll; the portrait rises in on load and tilts toward the mouse), SplitText letter
+scatter-in and mouse push on headings, `data-reveal` entrances, the Projects
 track, and Involvements — the openers and the held frame. Until
 2026-09-25 it also drove the Involvements opening beat and the Experiences
 index scrub.
@@ -645,13 +705,24 @@ back.
 
 ## What should be done next
 
+### Outstanding — 2026-12-17
+
+- **Not yet committed or pushed:** the Obsidian / menu / headings change (see
+  *What changed*). The live site still shows espresso and cream
+- **Contact card photo:** the menu panel's Contact card has no photo. Zayden
+  may add one; wiring is a comment in `BaseLayout.astro`
+- **Motion package:** only `ContactForm.tsx` uses it now. Could be swapped for
+  GSAP and dropped, if Zayden wants one less dependency — ask first
+- **Red text contrast** is below 4.5:1 (see *What changed*); revisit if he wants
+  stricter accessibility
+
 ### Outstanding — 2026-12-02
 
 - **LCK Tech link:** `scanlah.lck.com.sg` did not resolve on 2026-12-02 (it did the
   day before). Re-check; if still down, get a new address from Zayden. The card's
   link and its *Live at* row both use it
-- **Link previews:** picture added 2026-12-03 (see *What changed*), not yet
-  pushed. The browser title still says "planning, publicity, operations", which
+- **Link previews:** picture added and live 2026-12-03 (see *What changed*).
+  The browser title still says "planning, publicity, operations", which
   he kept
 - **Shirt Sales banner** is low resolution; a larger export would fix it
 - **Photos still missing:** SP Open House 2027 only, marked *Coming soon*. Set its

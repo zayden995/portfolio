@@ -2,8 +2,9 @@
  * All scroll-driven motion on the page.
  *
  * The rule that decides what lives here: **if it is scrubbed to scroll
- * position, it is GSAP.** Everything else — hover states, the mobile nav
- * panel, form feedback — is Framer Motion inside a React island.
+ * position, it is GSAP.** The heading and portrait hovers live here too, since
+ * they share GSAP's ticker; the menu panel drives GSAP from its React island,
+ * and only the form feedback is Framer Motion.
  *
  * Nothing in global.css hides anything. Every from-state below is set by GSAP
  * and only when motion is allowed, so the page at rest (no JS, or reduced
@@ -56,45 +57,157 @@ function startClock() {
   window.setInterval(tick, 1000);
 }
 
-/** Anchor links have to go through Lenis or they fight the smoothing. */
+/**
+ * Anchor links have to go through Lenis or they fight the smoothing. One
+ * listener on the document, so links rendered later (the menu panel) count.
+ */
 function wireAnchors(lenis: Lenis | null) {
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
-    a.addEventListener('click', (ev) => {
-      const href = a.getAttribute('href');
-      if (!href || href === '#') return;
-      const target = document.querySelector<HTMLElement>(href);
-      if (!target) return;
+  document.addEventListener('click', (ev) => {
+    const a = (ev.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
+    const href = a?.getAttribute('href');
+    if (!a || !href || href === '#') return;
+    const target = document.querySelector<HTMLElement>(href);
+    if (!target) return;
 
-      ev.preventDefault();
-      if (lenis) lenis.scrollTo(target, { offset: 0 });
-      else target.scrollIntoView({ behavior: 'smooth' });
-    });
+    ev.preventDefault();
+    /* The menu stops Lenis while open; its links close it as they scroll. */
+    if (lenis) {
+      lenis.start();
+      lenis.scrollTo(target, { offset: 0, force: true });
+    } else target.scrollIntoView({ behavior: 'smooth' });
   });
 }
 
+/** Headings only move away from a real mouse; touch has no hover to follow. */
+const MOUSE = '(hover: hover) and (pointer: fine)';
+
+type Heading = {
+  el: HTMLElement;
+  split: SplitText;
+  /** Each letter's resting centre, relative to the heading's box. */
+  pts: { x: number; y: number; qx: gsap.QuickToFunc; qy: gsap.QuickToFunc }[];
+  ready: boolean;
+  hot: boolean;
+};
+
 /**
- * Line reveals. SplitText ships free from GSAP 3.13 and handles the mask
- * itself; where a heading cannot be split it simply stays as written.
+ * Headings. The letters fly in from scattered positions — on load for the
+ * hero, on arrival for the rest — and once they are home, the ones near the
+ * mouse are pushed away from it and drift back when it leaves.
  */
-function splitReveals(ease: string) {
-  document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
-    const split = new SplitText(el, {
-      type: 'lines',
-      mask: 'lines',
-      linesClass: 'split-mask',
+function headings() {
+  const heads: Heading[] = [];
+  const mouse = window.matchMedia(MOUSE);
+
+  /* Rest positions are measured with every letter at rest, and again
+     whenever the layout moves under them (resize, fonts). */
+  const settle = (h: Heading) => {
+    gsap.set(h.split.chars, { x: 0, y: 0 });
+    const b = h.el.getBoundingClientRect();
+    h.pts = h.split.chars.map((c) => {
+      const r = c.getBoundingClientRect();
+      return {
+        x: r.x + r.width / 2 - b.x,
+        y: r.y + r.height / 2 - b.y,
+        qx: gsap.quickTo(c, 'x', { duration: 0.5, ease: 'power3' }),
+        qy: gsap.quickTo(c, 'y', { duration: 0.5, ease: 'power3' }),
+      };
     });
+    h.ready = true;
+    h.hot = false;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
+    const split = new SplitText(el, { type: 'words,chars' });
+    const h: Heading = { el, split, pts: [], ready: false, hot: false };
+    heads.push(h);
+    const fs = Number.parseFloat(getComputedStyle(el).fontSize);
+    const R = gsap.utils.random;
     const isHero = Boolean(el.closest('#hero'));
 
-    gsap.set(split.lines, { yPercent: 108 });
-    gsap.to(split.lines, {
-      yPercent: 0,
-      duration: 1.15,
-      ease,
-      stagger: 0.09,
+    gsap.from(split.chars, {
+      x: () => R(-1, 1) * 1.7 * fs,
+      y: () => R(-1, 1) * 1.7 * fs,
+      rotation: () => R(-75, 75),
+      scale: 0.6,
+      opacity: 0,
+      duration: 1,
+      ease: 'power3.out',
+      stagger: { amount: 0.55 },
       delay: isHero ? 0.15 : 0,
       scrollTrigger: isHero ? undefined : { trigger: el, start: 'top 82%', once: true },
+      onComplete: () => {
+        gsap.set(split.chars, { clearProps: 'transform,opacity' });
+        settle(h);
+      },
     });
   });
+
+  const push = (e?: PointerEvent) => {
+    if (!mouse.matches) return;
+    for (const h of heads) {
+      if (!h.ready) continue;
+      const b = h.el.getBoundingClientRect();
+      const fs = Number.parseFloat(getComputedStyle(h.el).fontSize);
+      const rad = fs * 1.35;
+      const max = fs * 0.55;
+      const near =
+        !!e && e.clientX > b.left - rad && e.clientX < b.right + rad && e.clientY > b.top - rad && e.clientY < b.bottom + rad;
+      if (!near && !h.hot) continue;
+      h.hot = near;
+      for (const q of h.pts) {
+        let x = 0;
+        let y = 0;
+        if (e && near) {
+          const dx = q.x - (e.clientX - b.x);
+          const dy = q.y - (e.clientY - b.y);
+          const d = Math.hypot(dx, dy) || 1;
+          if (d < rad) {
+            const f = (1 - d / rad) * max;
+            x = (dx / d) * f;
+            y = (dy / d) * f;
+          }
+        }
+        q.qx(x);
+        q.qy(y);
+      }
+    }
+  };
+
+  window.addEventListener('pointermove', push, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => push());
+  /* Lenis moves the page under a still mouse, so letters re-check on scroll. */
+  let last: PointerEvent | undefined;
+  window.addEventListener('pointermove', (e) => (last = e), { passive: true });
+  window.addEventListener('scroll', () => last && push(last), { passive: true });
+  ScrollTrigger.addEventListener('refresh', () => heads.forEach((h) => h.ready && settle(h)));
+}
+
+/** The hero portrait leans toward the mouse, as if it were a card in 3D. */
+function portraitTilt() {
+  const hero = document.getElementById('hero');
+  const portrait = hero?.querySelector<HTMLElement>('.hero-portrait');
+  if (!hero || !portrait) return;
+  const mouse = window.matchMedia(MOUSE);
+
+  /* overwrite 'auto' kills only the rotations, so the arrival rise and the
+     scroll drift on the same element carry on untouched. */
+  const tilt = (kx: number, ky: number) =>
+    gsap.to(portrait, {
+      rotationY: kx * 8,
+      rotationX: -ky * 8,
+      transformPerspective: 900,
+      duration: 0.6,
+      ease: 'power3',
+      overwrite: 'auto',
+    });
+
+  hero.addEventListener('pointermove', (e) => {
+    if (!mouse.matches) return;
+    const r = hero.getBoundingClientRect();
+    tilt((e.clientX - r.x) / r.width - 0.5, (e.clientY - r.y) / r.height - 0.5);
+  });
+  hero.addEventListener('pointerleave', () => tilt(0, 0));
 }
 
 /** Everything below the fold that simply arrives. */
@@ -348,9 +461,16 @@ export function initMotion() {
 
   wireAnchors(lenis);
 
-  splitReveals(EASE);
+  headings();
   reveals(EASE);
   heroParallax(EASE);
+  portraitTilt();
+
+  /* The menu panel holds the page still while it is open. */
+  window.addEventListener('menu:toggle', (e) => {
+    if ((e as CustomEvent<{ open: boolean }>).detail.open) lenis.stop();
+    else lenis.start();
+  });
 
   const mm = gsap.matchMedia();
 

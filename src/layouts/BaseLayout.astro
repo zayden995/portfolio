@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Nav from '../components/Nav.tsx';
-import { site, navItems } from '../data/site';
+import { site, navItems, socialLinks } from '../data/site';
 
 interface Props {
   title?: string;
@@ -14,6 +14,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 // public/. Without it, LinkedIn and others pick the first big image they
 // find on the page, which is the portrait. Retake it if the hero changes.
 const ogImage = new URL('/og-image.jpg', Astro.site);
+// The menu panel's Contact card is plain oxblood for now. To give it a photo:
+//   import { getImage } from 'astro:assets';
+//   import contactPhoto from '../assets/photos/<file>.jpg';
+//   const navCard = await getImage({ src: contactPhoto, width: 1000, format: 'webp' });
+// then pass cardSrc={navCard.src} to <Nav> below. Nav.tsx is React, so it
+// takes a ready-made URL rather than the image import.
 ---
 
 <!doctype html>
@@ -37,7 +43,7 @@ const ogImage = new URL('/og-image.jpg', Astro.site);
     <meta property="og:image:alt" content={`${site.name}'s portfolio homepage`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="theme-color" content="#312726" />
+    <meta name="theme-color" content="#111217" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -53,12 +59,12 @@ const ogImage = new URL('/og-image.jpg', Astro.site);
   <body>
     <a
       href="#hero"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-6 focus:z-[60] focus:bg-cream focus:px-4 focus:py-2 focus:text-espresso"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-6 focus:z-[60] focus:bg-ice focus:px-4 focus:py-2 focus:text-ink"
     >
       Skip to content
     </a>
 
-    <Nav client:load name={site.name} items={navItems} />
+    <Nav client:load name={site.name} items={navItems} social={socialLinks} />
 
     <main id="top">
       <slot />

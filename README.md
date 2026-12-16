@@ -218,20 +218,25 @@ One page, `src/pages/index.astro`, composing one component per section from
 | Involvements | dark | ✓ |
 | Skills | light | ✓ |
 | Projects | dark | ✓ |
-| Contact | light | ✓ |
+| Contact | accent (oxblood) | ✓ |
 
-Dark and light must alternate — the switch between them is the page's only
-accent. **If you reorder sections, re-check each one's theme**, set by the
-`t-dark` / `t-light` class and `data-theme` on its `<section>`. The nav links
+Dark and light must alternate, with the oxblood Contact section last. **If you
+reorder sections, re-check each one's theme**, set by the `t-dark` / `t-light`
+/ `t-accent` class and `data-theme` on its `<section>` (the menu button reads
+`data-theme` to pick its colour). The nav links
 live in `navItems` in `site.ts`, and each `href` must match a section's `id`.
 
 ### Design
 
 All tokens are at the top of `src/styles/global.css`:
 
-- **Colour:** espresso `#312726`, cream `#fff8ed`, stone `#7a716e`. Each section's
-  `.t-dark` or `.t-light` class sets `--bg`, `--fg`, `--mut`, `--rule` and
-  `--field`, and everything inside reads from those
+- **Colour:** ink `#111217`, ice `#dfe5eb`, racing red `#ef233c`, oxblood
+  `#4a0f1a` (the Contact section), and `#07080a` for text on red. Each section's `.t-dark`, `.t-light` or
+  `.t-accent` class sets `--bg`, `--fg`, `--mut`, `--rule`, `--field` and
+  `--hover` (the link hover colour), and everything inside reads from those
+- **Red sentences:** the first sentence under a heading (hero intro, About bio,
+  Skills and Projects ledes) is wrapped in `.ds` by `firstSentence()` from
+  `src/lib/text.ts`. Edit the text in `src/data/` as usual; the split follows
 - **Type:** Archivo from Google Fonts, used across its width axis — wide and
   bold for display, slightly wide for reading, narrow and tracked for small
   labels. The type scale is `--d-xl` down to `--meta`
@@ -243,23 +248,23 @@ facts. Raising it pushes them below the fold.
 
 ### Motion
 
-One rule decides which library owns an effect: **if it is tied to scroll
-position, it is GSAP; otherwise it is Framer Motion.**
+GSAP owns almost everything; Framer Motion is used only for the contact
+form's feedback.
 
 - **GSAP** runs from one module, `src/lib/motion.ts`, with a single entry point,
   `initMotion()`. Lenis provides the smooth scrolling and drives GSAP's
   ScrollTrigger through the GSAP ticker, so scrubbed effects stay locked to the
   smoothed position
-- **Framer Motion** (the `motion` package) is used only inside the two React
-  islands: the mobile nav panel in `Nav.tsx`, and the form feedback in
-  `ContactForm.tsx`
+- **The menu** (`Nav.tsx`) also uses GSAP: the round button grows into the
+  side panel by a clip-path tween measured from the button's position
+- **Framer Motion** (the `motion` package) is used only in `ContactForm.tsx`
 
 What `motion.ts` drives:
 
 | Hook | Effect |
 | --- | --- |
-| `#hero` | The headline drifts up on scroll; the portrait rises in on arrival, then stays still |
-| `[data-split]` | Headings rise into view line by line |
+| `#hero` | The headline drifts up on scroll; the portrait rises in on arrival, then tilts toward the mouse |
+| `[data-split]` | Headings fly in letter by letter from scattered positions; then letters near the mouse are pushed away (mouse only) |
 | `[data-reveal]` | Fades up on arrival |
 | `[data-track]` | Pins a track and moves it sideways (Projects) |
 | `[data-commitments]` | Group-photo openers grow and hold; the held frame steps through each event's photos |
@@ -329,7 +334,10 @@ against that instead.
 
 Only two, both for state rather than decoration:
 
-- `Nav.tsx` — mobile menu, and switching colour depending on the section beneath it
+- `Nav.tsx` — the round menu button (all screen sizes), the panel it grows
+  into (section links set like the headings, Email/LinkedIn/GitHub, and a
+  Contact card), and the button's colour per section. The card is plain
+  oxblood; to give it a photo, follow the comment in `BaseLayout.astro`
 - `ContactForm.tsx` — validation and send state; hydrates only when scrolled to
 
 ---

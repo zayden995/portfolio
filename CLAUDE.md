@@ -4,6 +4,22 @@ Zayden Chua's single-page portfolio: Astro 7, GSAP + ScrollTrigger + Lenis, two
 React islands. Read `HANDOFF.md` before starting work — it holds the current
 state, known traps, and what is next.
 
+@README.md
+
+## Project facts
+
+- Personal project. Repository: https://github.com/zayden995/portfolio. Live at
+  https://zaydenchua-portfolio.vercel.app; **a push to `main` publishes it**
+- Installed versions: Astro 7.2, React 19.2, TypeScript 6.0, with Tailwind 4,
+  GSAP 3, Lenis 1 and Motion 13. Node 22.12 or newer. There are no automated
+  tests; `npm run build` type-checks first
+- Commands, structure and how the pieces work are in `README.md`
+
+## Current status & next steps
+
+Live and updated when something needs changing; no agenda is set. Open items are
+under *What should be done next* in `HANDOFF.md`.
+
 ## Keep the docs current — every time
 
 After **every relevant change**, update both `HANDOFF.md` and `README.md` as
@@ -97,9 +113,9 @@ says otherwise in the moment.
      the agenda this session, use it and just offer the suggestions
   2. Update the next-session list in `HANDOFF.md` to match
   3. Close with a short "Starting next session" message covering:
-     - Open the `portfolio` folder itself in VS Code (**File → Open
-       Folder…**), not the `Personal` folder above it — only then does this
-       file load on its own
+     - Open the `Personal` folder in VS Code (**File → Open Folder…**) and name
+       the project in the first message. This file loads once Claude reads a
+       file in `portfolio`
      - Open the Claude Code panel in that window
      - **The first message to paste**, in a code block so it copies cleanly,
        written from the agenda

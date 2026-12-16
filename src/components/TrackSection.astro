@@ -1,6 +1,7 @@
 ---
 import TrackCard from './TrackCard.astro';
 import type { TrackItem } from '../data/types';
+import { firstSentence } from '../lib/text';
 
 interface Props {
   id: string;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const { id, theme, heading, lede, items, eyebrow } = Astro.props;
+const [ledeLead, ledeRest] = firstSentence(lede);
 ---
 
 <section class={`sec t-${theme} track-sec`} data-theme={theme} id={id}>
@@ -20,7 +22,7 @@ const { id, theme, heading, lede, items, eyebrow } = Astro.props;
       {heading}
     </h2>
     <p class="lede" style="margin-top:clamp(1rem,2vw,1.5rem)" data-reveal>
-      {lede}
+      <span class="ds">{ledeLead}</span>{ledeRest}
     </p>
   </div>
 

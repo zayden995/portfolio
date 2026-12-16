@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { skills } from '../../data/about';
+import { firstSentence } from '../../lib/text';
 
 import flagMaking from '../../assets/photos/socc-foc-flag-making.jpg';
 import campCrowd from '../../assets/photos/socc-foc-group.jpg';
@@ -22,7 +23,7 @@ const images = {
 
 <section class="sec t-light" id="skills" data-theme="light">
   <h2 class="display d-l" data-split>{skills.heading}</h2>
-  <p class="lede" style="margin-top:clamp(1rem,2vw,1.5rem)" data-reveal>{skills.lede}</p>
+  <p class="lede" style="margin-top:clamp(1rem,2vw,1.5rem)" data-reveal>{(() => { const [lead, rest] = firstSentence(skills.lede); return <><span class="ds">{lead}</span>{rest}</>; })()}</p>
 
   <h3 class="display d-s skill-sub" id="skills-technical">{skills.technicalHeading}</h3>
   <dl class="skill-table" aria-labelledby="skills-technical">

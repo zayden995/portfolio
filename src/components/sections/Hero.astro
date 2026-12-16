@@ -2,6 +2,9 @@
 import { Image } from 'astro:assets';
 import { site, hero } from '../../data/site';
 import portrait from '../../assets/photos/portrait.jpg';
+import { firstSentence } from '../../lib/text';
+
+const [introLead, introRest] = firstSentence(hero.intro);
 ---
 
 <section class="sec t-dark hero" id="hero" data-theme="dark">
@@ -17,7 +20,7 @@ import portrait from '../../assets/photos/portrait.jpg';
           </>
         ))}
       </h1>
-      <p class="hero-intro lede" data-hero-intro>{hero.intro}</p>
+      <p class="hero-intro lede" data-hero-intro><span class="ds">{introLead}</span>{introRest}</p>
 
       {/* In the flow rather than absolutely placed: the intro sits where a
           pinned cue used to overlap it, and this cannot collide at any size. */}
