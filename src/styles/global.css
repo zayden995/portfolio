@@ -709,6 +709,323 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Projects — the wheel (src/lib/projectWheel.ts)
+   --------------------------------------------------------------------------- */
+.proj-sec {
+  overflow: clip;
+  padding-block: 0;
+  padding-inline: 0;
+}
+.proj-head {
+  padding-block: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 3vw, 2.25rem);
+  padding-inline: var(--gutter);
+}
+
+/* At rest (no JS, reduced motion, or a screen too short for the wheel) it is
+   a plain list: each picture beside its text and tile. */
+.pw {
+  padding: clamp(1rem, 3vw, 2rem) var(--gutter) clamp(4rem, 8vw, 7rem);
+}
+.pw-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(3rem, 7vw, 5rem);
+}
+.pw-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: start;
+}
+.pw-img {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--field);
+}
+.pw-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+.pw-n {
+  margin: 0 0 0.6rem;
+}
+.pw-name {
+  font-size: var(--d-m);
+  line-height: 1.05;
+}
+.pw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+.pw-chips span {
+  font-size: 0.78rem;
+  font-variation-settings: 'wdth' 100, 'wght' 500;
+  background: var(--field);
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+}
+.pw-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.1rem;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border-radius: 99px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.9rem;
+  font-variation-settings: 'wdth' 112, 'wght' 600;
+  text-decoration: none;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.pw-visit:hover,
+.pw-visit:focus-visible {
+  background: var(--hover);
+  color: var(--color-on-red);
+}
+.pw-blurb {
+  margin: 1.1rem 0 0;
+  color: var(--mut);
+  max-width: 42ch;
+  font-size: clamp(0.9rem, 1vw, 1rem);
+  line-height: 1.5;
+}
+
+/* The tile: the project's own colour (--acc, from its screenshot) as a corner
+   glow, border and labels. What Zayden did comes first, when there is any. */
+.pw-tile {
+  margin-top: 1.5rem;
+  max-width: 30rem;
+  border-radius: 18px;
+  padding: 1.25rem;
+  font-size: 0.84rem;
+  font-variation-settings: 'wdth' 100;
+  color: var(--fg);
+  background:
+    radial-gradient(130% 90% at 0% 0%, color-mix(in srgb, var(--acc) 34%, transparent), transparent 62%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--acc) 14%, transparent), transparent 70%),
+    linear-gradient(160deg, #23262e, #131519);
+  border: 1px solid color-mix(in srgb, var(--acc) 50%, #393d48);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 24px 48px rgb(0 0 0 / 0.45),
+    0 0 46px -12px color-mix(in srgb, var(--acc) 70%, transparent);
+}
+.pw-k {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variation-settings: 'wdth' 100, 'wght' 650;
+  color: var(--acc);
+}
+.pw-k i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 10px var(--acc);
+}
+.pw-did {
+  margin: 0.5rem 0 0.9rem;
+  line-height: 1.45;
+}
+.pw-tile dl {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.09);
+}
+.pw-tile dl:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.pw-tile dt {
+  color: color-mix(in srgb, var(--acc) 70%, #9aa1ab);
+  font-size: 0.72rem;
+  margin-top: 0.55rem;
+}
+.pw-tile dt:first-child {
+  margin-top: 0;
+}
+.pw-tile dd {
+  margin: 0.1rem 0 0;
+  line-height: 1.35;
+}
+.pw-dots {
+  display: none;
+}
+@media (max-width: 860px) {
+  .pw-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- The wheel ------------------------------------------------------------ */
+/* Set by projectWheel.ts only when motion is allowed and the screen is tall
+   enough. The stage is one screen; the canvas draws the pictures and the
+   links sit invisibly on top of them so they can still be clicked. */
+.proj-sec.is-wheel .pw {
+  position: relative;
+  height: 100svh;
+  padding: 0;
+  overflow: hidden;
+  perspective: 1200px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.is-wheel .pw-list,
+.is-wheel .pw-item {
+  display: block;
+}
+.is-wheel .pw-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  border-radius: 16px;
+  will-change: transform;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.45);
+}
+.is-wheel.has-gl .pw-img {
+  opacity: 0;
+}
+.pw-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.is-wheel .pw-info {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.is-wheel .pw-text {
+  pointer-events: auto;
+  text-align: center;
+}
+.is-wheel .pw-chips {
+  justify-content: center;
+}
+.is-wheel .pw-blurb {
+  margin-inline: auto;
+}
+/* The title rolls letter by letter, so it is clipped top and bottom only. */
+.is-wheel .pw-name {
+  font-size: clamp(1.75rem, 2.9vw, 2.75rem);
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  clip-path: inset(0 -50vw);
+}
+.pw-name .ch {
+  display: inline-block;
+  white-space: pre;
+}
+.is-wide .pw-text {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(23.75rem, 28vw);
+  transform: translate(-50%, -50%);
+}
+.is-wide .pw-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: var(--tile-w, 280px);
+  will-change: transform;
+}
+/* Narrower screens: the arc runs across the top and the text and tile sit
+   underneath, the tile in a compact two-column form. */
+.is-narrow .pw-info {
+  top: var(--info-top, 45%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--gutter) 3rem;
+}
+.is-narrow .pw-n {
+  margin-bottom: 0.2rem;
+}
+.is-narrow .pw-visit {
+  margin-top: 0.8rem;
+}
+.is-narrow .pw-blurb {
+  margin-top: 0.8rem;
+  font-size: 0.88rem;
+}
+.is-narrow .pw-tile {
+  pointer-events: auto;
+  width: 100%;
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.8rem;
+  box-shadow: 0 0 30px -14px color-mix(in srgb, var(--acc) 70%, transparent);
+}
+.is-narrow .pw-did {
+  margin: 0.35rem 0 0.6rem;
+}
+.is-narrow .pw-tile dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.9rem;
+  padding-top: 0.6rem;
+}
+.is-narrow .pw-tile dl:first-child {
+  padding-top: 0;
+}
+.is-narrow .pw-tile dt,
+.is-narrow .pw-tile dd {
+  margin: 0;
+}
+.is-wheel .pw-dots {
+  display: flex;
+  position: absolute;
+  left: var(--gutter);
+  bottom: 1.5rem;
+  z-index: 4;
+  gap: 6px;
+}
+.pw-dots i {
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(223 229 235 / 0.18);
+  transition: background 0.4s;
+}
+.pw-dots i.on {
+  background: var(--color-red);
+}
+/* On touch screens a fling can carry the page straight past the wheel. Snapping
+   to its top stops it there, as a wheel does with the mouse. Menu jumps turn
+   the snap off while they run (.is-jumping, set in motion.ts). */
+@media (hover: none) and (pointer: coarse) {
+  html.has-wheel:not(.is-jumping) {
+    scroll-snap-type: y proximity;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Skills
    --------------------------------------------------------------------------- */
 .skill-sub {

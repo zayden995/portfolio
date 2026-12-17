@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Nav from '../components/Nav.tsx';
 import { site, navItems, socialLinks } from '../data/site';
+import { getImage } from 'astro:assets';
+import contactPhoto from '../assets/photos/contact-card.jpg';
 
 interface Props {
   title?: string;
@@ -14,12 +16,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 // public/. Without it, LinkedIn and others pick the first big image they
 // find on the page, which is the portrait. Retake it if the hero changes.
 const ogImage = new URL('/og-image.jpg', Astro.site);
-// The menu panel's Contact card is plain oxblood for now. To give it a photo:
-//   import { getImage } from 'astro:assets';
-//   import contactPhoto from '../assets/photos/<file>.jpg';
-//   const navCard = await getImage({ src: contactPhoto, width: 1000, format: 'webp' });
-// then pass cardSrc={navCard.src} to <Nav> below. Nav.tsx is React, so it
-// takes a ready-made URL rather than the image import.
+// The menu panel's Contact card photo. Nav.tsx is React, so it takes a
+// ready-made URL (cardSrc) rather than the image import. Swap the file here
+// to change it; drop cardSrc from <Nav> to go back to plain oxblood.
+const navCard = await getImage({ src: contactPhoto, width: 1000, format: 'webp' });
 ---
 
 <!doctype html>
@@ -64,7 +64,7 @@ const ogImage = new URL('/og-image.jpg', Astro.site);
       Skip to content
     </a>
 
-    <Nav client:load name={site.name} items={navItems} social={socialLinks} />
+    <Nav client:load name={site.name} items={navItems} social={socialLinks} cardSrc={navCard.src} />
 
     <main id="top">
       <slot />

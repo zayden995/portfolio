@@ -16,6 +16,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
 import Lenis from 'lenis';
+import { stageProjectWheel, WHEEL_NARROW, WHEEL_WIDE, type WheelHook } from './projectWheel';
 
 /** Below this the pinned sideways tracks become plain vertical stacks. */
 const DESKTOP = '(min-width: 861px)';
@@ -72,8 +73,11 @@ function wireAnchors(lenis: Lenis | null) {
     ev.preventDefault();
     /* The menu stops Lenis while open; its links close it as they scroll. */
     if (lenis) {
+      /* Touch screens snap to the Projects wheel; a jump past it must not. */
+      const root = document.documentElement;
+      root.classList.add('is-jumping');
       lenis.start();
-      lenis.scrollTo(target, { offset: 0, force: true });
+      lenis.scrollTo(target, { offset: 0, force: true, onComplete: () => root.classList.remove('is-jumping') });
     } else target.scrollIntoView({ behavior: 'smooth' });
   });
 }
@@ -454,7 +458,14 @@ export function initMotion() {
 
   /* Lenis drives ScrollTrigger rather than running alongside it, so scrubbed
      tweens stay locked to the smoothed position instead of the native one. */
-  const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+  /* The Projects wheel takes the mouse wheel while it fills the screen. Lenis
+     asks its hook about every wheel event first; false means "leave it". */
+  let wheelHook: WheelHook | null = null;
+  const lenis = new Lenis({
+    duration: 1.1,
+    smoothWheel: true,
+    virtualScroll: (data) => (wheelHook ? wheelHook(data) : true),
+  });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -510,6 +521,14 @@ export function initMotion() {
       });
     });
   });
+
+  /* --- Projects: the wheel (src/lib/projectWheel.ts) ---------------------- */
+  const wheel = document.querySelector<HTMLElement>('[data-wheel]');
+  if (wheel) {
+    const setHook = (h: WheelHook | null) => (wheelHook = h);
+    mm.add(WHEEL_WIDE, () => stageProjectWheel(wheel, lenis, setHook, true));
+    mm.add(WHEEL_NARROW, () => stageProjectWheel(wheel, lenis, setHook, false));
+  }
 
   /* --- Involvements: openers, then the held photo frame ------------------ */
   const commitments = document.querySelector<HTMLElement>('[data-commitments]');

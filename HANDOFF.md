@@ -1,6 +1,6 @@
 # Handoff — Zayden Chua portfolio
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 > **Update this file and `README.md` after every relevant change**, in the same
 > task, before calling the work done. `CLAUDE.md` defines what counts as
@@ -160,8 +160,8 @@ All tokens live at the top of `src/styles/global.css`.
 | `src/data/site.ts` | Name, course, location, timezone, email, hero, nav, social links |
 | `src/data/about.ts` | Bio, pillars, skills table and cards |
 | `src/data/involvements.ts` | Three commitments: name, short label, since, roles, group photo, events (name, year, blurb, specs, photos). Its types live in the same file |
-| `src/data/projects.ts` | Projects track: heading, lede, four projects |
-| `src/data/types.ts` | `TrackItem` — the project card shape. No content |
+| `src/data/projects.ts` | Projects wheel: heading, lede, four projects, each with an optional `contribution` and an `accent` |
+| `src/data/types.ts` | `Project` (a `TrackItem` plus `contribution` and `accent`) — the project shape. No content |
 
 Adding an event, a photo or a project is one array entry. Placeholders are in
 square brackets: `grep -rn "\[" src/data/`
@@ -171,9 +171,9 @@ square brackets: `grep -rn "\[" src/data/`
 | File | Purpose |
 | --- | --- |
 | `src/components/sections/Involvements.astro` | Involvements: openers, event rows (details, photos, or a desktop-only `[PHOTO]` placeholder), and the desktop-only stage (frame ground, progress line, caption) |
-| `src/components/TrackSection.astro` | One pinned horizontal track. Its `intro` prop was removed with Involvements |
-| `src/components/TrackCard.astro` | One card: image, year, name, blurb, spec table. The "Project" eyebrow label is hidden by CSS since 2026-12-17 |
-| `src/components/sections/*.astro` | One file per section. `Projects` is a thin wrapper around `TrackSection` |
+| `src/components/TrackSection.astro` | One pinned horizontal track. **Unused since 2026-12-18** (Projects became the wheel); kept until Zayden decides |
+| `src/components/TrackCard.astro` | One track card. **Unused since 2026-12-18**, as above |
+| `src/components/sections/*.astro` | One file per section. `Projects` renders the stacked list that `projectWheel.ts` turns into the wheel |
 | `src/components/Nav.tsx` | React island. Name mark, round three-line menu button, and the panel it grows into (GSAP clip-path). Button colour follows the section under it |
 | `src/components/ContactForm.tsx` | React island. Validates and posts to Formspree |
 
@@ -183,6 +183,7 @@ square brackets: `grep -rn "\[" src/data/`
 | --- | --- |
 | `src/layouts/BaseLayout.astro` | Head, font link, nav, single motion entry |
 | `src/lib/motion.ts` | **All scroll motion**, plus the heading letter push and portrait tilt. Single entry: `initMotion()` |
+| `src/lib/projectWheel.ts` | The Projects wheel: scroll capture, spring, title roll, and the WebGL pictures. Started from `initMotion()` |
 | `src/lib/text.ts` | `firstSentence()`: splits off a lede's first sentence so it can be set in red |
 | `src/styles/global.css` | Tokens, section themes, every component's CSS |
 | `src/assets/photos/` | Real photos named `<group>-<event>-<what>.jpg`, processed by `astro:assets`. See *Photos added 2026-10-05* |
@@ -196,6 +197,66 @@ square brackets: `grep -rn "\[" src/data/`
 ---
 
 ## What changed
+
+### Projects becomes a wheel (2026-12-18)
+
+Built from the approved preview (https://claude.ai/artifact/9vCtHkugr2YPxK2N1cpJSm,
+Projects tab), after several rounds there: modelled on carterogunsola.com.
+**Not committed yet.**
+
+- **Motion (Zayden's choice "A"):** one flick moves one project; the wheel takes
+  the scroll while it fills the screen and lets go at either end. Mouse and
+  trackpad go through Lenis's `virtualScroll` hook; touch and keys are read
+  directly. The flick that arrives only settles the wheel into place. A spring
+  gives about 10% overshoot (he asked for the card to go past and pull back)
+- **The bubble:** the pictures are drawn in plain WebGL so they bulge as they
+  move, curved at rest, lens-magnified at the centre. He rejected the colour
+  split and grain he first saw (he called it blur)
+- **Title roll:** two centred lines, old out and new in, clipped only top and
+  bottom; title `clamp(1.75rem, 2.9vw, 2.75rem)` so "Smart Campus" clears the
+  tile at 1100px
+- **Tiles:** each project's own colour (his pick over site red): glow, border,
+  labels. "What I did" holds `contribution`; the middle holds only the
+  description
+- **Copy (approved by him):** Smart Campus's blurb is now a description
+  ("…Bookings, campus updates and usage analytics sit in one place…") and its
+  old second half became its contribution. OCBC TREE got a contribution ("I
+  built the FastAPI backend…"); he did everything but the Obsidian part, and
+  asked for it phrased as what he did. LCK Tech and Beast Ascent are solo: no
+  contribution
+- **Layouts:** wide (≥1100 × 600) arc left, tiles right; narrower (≥700 tall)
+  arc across the top with a compact tile below; otherwise, and with reduced
+  motion or no JS, a plain list. The wheel measures the longest project first
+  and keeps the list if it would not fit
+- **Touch:** `scroll-snap` (coarse pointers only) stops a fling at the wheel's
+  top; menu jumps disable it (`.is-jumping` in `wireAnchors`)
+- **Removed from use, not deleted:** `TrackSection.astro`, `TrackCard.astro`,
+  the `.track*`/`.card*` CSS and the `[data-track]` block in `motion.ts`.
+  `projectsEyebrow` was deleted from `projects.ts` (only Projects used it)
+- **Checked** on the production build in headless Chrome (SwiftShader WebGL):
+  1440×900 and 1100×800 (arrive, step 1→4 one per flick, trackpad burst = one
+  step, page scrolls on after the last, back up re-enters), 390×844 touch
+  (swipes step both ways), 390×664 and reduced motion (plain list). No console
+  errors, no sideways overflow. **Not yet checked on a real phone** — the
+  touch snap and WebGL speed need a real device
+- **Bug found and fixed the same day: the page stuck at Projects.** Zayden
+  could not scroll past the section in `npm run dev`. Cause: two things in the
+  wheel hook. (1) Arriving, it settled the wheel with a 0.7s `lenis.scrollTo`;
+  under a steadily rolled mouse wheel that scroll stalled about 42px short,
+  and every event after it was swallowed while "arriving", so nothing moved
+  again. (2) After a step it waited for a 140ms pause in wheel events before
+  the next one, which a steady roll never gives. The headless tests had sent
+  notches 700ms apart, so they passed. **Fix:** the arrival glide is now done
+  frame by frame in the wheel's own loop (immediate `scrollTo` each frame,
+  snapping the last few pixels, since the browser rounds scroll to whole
+  pixels); a new push is a pause *or* another equal-sized mouse-wheel click; a
+  push made mid-move is queued and played once the card is nearly home; and on
+  the first and last project the wheel lets go only after the card has
+  settled and a new push comes, so the end project is not skipped. Checked
+  with in-page wheel events at real speed (a click every 60ms; trackpad
+  flings of decaying steps): steady roll goes 1→4 and on, and back 4→1 and
+  up; each fling moves exactly one, in dev and production. **Trap for later:**
+  test wheel code at real event speed, not only with spaced-out notches
 
 ### Obsidian palette, morphing menu, interactive headings (2026-12-17)
 
@@ -241,8 +302,8 @@ He approved the final preview before the build.
 - **Menu tweaks after review:** the panel links were in Archivo's narrow cut
   (as in the reference) and looked unlike the rest; they now use the heading
   setting (`wdth 125`, `wght 700`). Zayden did not want the group photo on the
-  Contact card, so it is plain oxblood until he picks another photo (see the
-  comment in `BaseLayout.astro`)
+  Contact card, so it was plain oxblood until he picked another photo
+  (added 2026-12-17, see *Outstanding — 2026-12-17*)
 - **Anchor links** are handled by one document listener in `motion.ts`, so
   links rendered by React (the panel) scroll through Lenis too
 - Checked in headless Chrome at 1440×900 and 390×800, and with reduced motion:
@@ -398,7 +459,7 @@ Australia as trips the temple runs; he has only been on Taiwan.
 MovieNight2025, MovieNight2026 (was MovieNightBannner), PTA12apr, PTA20sept, SPOHfgpic, SPOHgrouppic, SPscreamfestHalloween, ShirtSales,
 industryconnectGrouppic, industryconnectcloseup, portrait, socaMCgrouppic,
 soccFOCflagmakingpic, soccFOCflagwavingpic, soccFOCgrouppic, soccMCgrouppic,
-spXhpOCgrouppic, spXhpgrouppic, taiwanAirportGrouppic, taiwanGrouppic
+spXhpOCgrouppic, spXhpgrouppic, taiwanAirportGrouppic, taiwanGrouppic, ContactCardPic
 
 ### My commitments replaces Involvements and Experiences (2026-09-25)
 
@@ -707,10 +768,79 @@ back.
 
 ### Outstanding — 2026-12-17
 
-- **Not yet committed or pushed:** the Obsidian / menu / headings change (see
-  *What changed*). The live site still shows espresso and cream
-- **Contact card photo:** the menu panel's Contact card has no photo. Zayden
-  may add one; wiring is a comment in `BaseLayout.astro`
+- **Next session's agenda (set 2026-12-17):** revamp the Projects and
+  Involvements sections, and possibly more. Start by showing Zayden visual
+  options in a preview before building, as usual
+- **Revamp preview built 2026-12-17, awaiting Zayden's picks:**
+  https://claude.ai/artifact/9vCtHkugr2YPxK2N1cpJSm. Proposed: a camillemormal.com
+  slider for Involvements (card per event or per organisation), a ramp.design
+  "Beyond the work" photo cloud as its opening, a carterogunsola.com wheel for
+  Projects, and three About options (A scroll-lit bio, B rows with a photo that
+  follows the mouse, C stacking cards). Nothing on the site has changed yet
+- **Preview revised 2026-12-17** after Zayden asked whether it matched the
+  references. Re-inspected both: Ramp's photos **orbit** the heading slowly
+  (a drum, passing in front of and behind the words, the far side blurred and
+  faded; no size change), not fixed layers. Carter's wheel moves **one project
+  per flick** as a timed ~1s move, with no page scroll, cards tilted along the
+  arc and tiles tumbling, plus WebGL bend, colour split and grain. The preview
+  now does both; the colour split and grain are faked with an SVG filter, the
+  bend is not copied. Trade-off flagged: on the site the wheel would take over
+  the scroll while on screen (scroll-jacking) and let go at either end
+- **Going section by section (Zayden, 2026-12-18):** the three at once was
+  overwhelming and he has no set direction, so one section at a time, in this
+  order: Projects, then Involvements, then About. The preview's Projects tab
+  now has a switch: **A** one flick, one project (Carter, takes over the
+  scroll) or **B** follows your scroll and settles on the nearest project.
+- **What he meant by Carter's "animation" (2026-12-18):** not the blur but the
+  pictures bulging like a bubble as they move. That needs the pictures drawn
+  in WebGL (HTML can only tilt flat boxes). The preview now does it in plain
+  WebGL, no library: curved at rest, swelling and wobbling on a spring while
+  moving, lens-magnified centre, colour split and grain; flat HTML cards if
+  WebGL is missing or motion is reduced. Trap hit: a uniform used in both
+  shaders must have the same precision, or the program fails to link.
+  **He does not want the colour split or grain** (he called it blur): removed
+  from the preview, bubble and lens kept.
+- **Overshoot and title fix (2026-12-18):** he wants the card to run past its
+  spot and pull back when it stops, as on Carter's. The wheel now moves on a
+  spring (about 10% overshoot), in both A and B. The title roll mixed the old
+  and new names letter by letter, so different lengths spaced out and jumped;
+  it is now two centred lines, old rolling out as new rolls in, clipped only
+  top and bottom, and the title is smaller (`clamp(28px, 2.9vw, 44px)`) so
+  "Smart Campus" clears the right-hand tile
+- **Chose A (2026-12-18):** one flick, one project (B's switch removed from the
+  preview). He found the right-hand tiles dull and wants the middle to hold only
+  the project's description, with his contributions on the tile where there
+  are any. Done in the preview by splitting existing text, not rewording:
+  Smart Campus's middle keeps "A campus booking system by a team of five." and
+  its tile gets "What I did" with the rest. LCK Tech and Beast Ascent are solo,
+  so their tiles keep only Role/Stack/Outcome. OCBC TREE was a team project
+  with no contribution text, so its tile shows
+  `[PLACEHOLDER: what you did in the team]`. Tiles now have accent glow,
+  border and labels; a switch compares site red with each project's own
+  colour (Smart Campus `#9447ee`, LCK Tech `#ff5114`, Beast Ascent `#fbba33`,
+  OCBC TREE `#43a35a`, taken from the screenshots). On the site this would add
+  optional `contribution` and `accent` fields to the project card in
+  `types.ts`. **He chose each project's own colour.** For OCBC TREE he did
+  everything except "the Obsidian aspect". He wants it phrased as what he
+  did, not what he didn't; the preview's OCBC tile now reads "I built the
+  FastAPI backend and its evidence-and-challenge checks, the Gemini
+  integration, the employee chat with the Proof Tree, the admin page, and the
+  Vercel deployment." (drafted from the OCBC repo's README) — awaiting his OK.
+  Smart Campus's middle text, chosen by him (drafted from what the live site's
+  home page shows): "A campus booking system by a team of five. Bookings,
+  campus updates and usage analytics sit in one place: a notification centre
+  for news, and a dashboard showing the busiest hours and most-used spaces."
+- **Projects built into the site 2026-12-18** (see *What changed*), not
+  committed. Still to do: check it on a real phone; decide whether to delete
+  the now-unused track files and CSS. **Next section: Involvements**, then About
+- **Committed and live:** the Obsidian / menu / headings change, commit
+  `c489212`, pushed 2026-12-17 and checked on the live site
+- **Contact card photo added 2026-12-17:** Drive's `ContactCardPic` (a JPEG
+  despite its `.974Z` name; lanterns over a red bridge) is
+  `src/assets/photos/contact-card.jpg`, re-encoded without EXIF, and
+  `BaseLayout.astro` passes it to `Nav` as `cardSrc`. Checked in the built site
+  at 1440×900 and 390×844 with the menu open: loads, no console errors.
+  **Not committed yet**
 - **Motion package:** only `ContactForm.tsx` uses it now. Could be swapped for
   GSAP and dropped, if Zayden wants one less dependency — ask first
 - **Red text contrast** is below 4.5:1 (see *What changed*); revisit if he wants

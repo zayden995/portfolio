@@ -19,3 +19,16 @@ export type TrackItem = {
   href: string;
   specs: { label: string; value: string }[];
 };
+
+/**
+ * One project in the Projects wheel: a track card plus what the wheel adds.
+ *
+ * `blurb` describes the project only. What Zayden did on it goes in
+ * `contribution`, shown on the project's tile under "What I did"; leave it out
+ * for solo work, where the role row already says it. `accent` colours the
+ * tile — take it from the project's own screenshot.
+ */
+export type Project = TrackItem & {
+  contribution?: string;
+  accent: string;
+};

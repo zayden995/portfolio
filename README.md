@@ -41,8 +41,8 @@ grep -rn "\[" src/data/
 | `src/data/site.ts` | Name, course, location, timezone, email, the hero, nav, contact links |
 | `src/data/about.ts` | Bio, pillars, skills table and cards |
 | `src/data/involvements.ts` | Involvements: SOCC, SOCA and the temple — each one's roles, group photo, and events with their details and photos |
-| `src/data/projects.ts` | The projects track: heading, lede, and each project |
-| `src/data/types.ts` | The shape of a project card. No content — leave it alone unless the card changes |
+| `src/data/projects.ts` | The Projects wheel: heading, lede, and each project with what you did and its colour |
+| `src/data/types.ts` | The shape of a project (`Project`). No content — leave it alone unless the shape changes |
 
 The site is deployed on Vercel at https://zaydenchua-portfolio.vercel.app.
 `site` in `astro.config.mjs` is set to that domain — it powers canonical URLs
@@ -97,8 +97,19 @@ photo, and its events:
 
 ### Projects
 
-Projects use the card in `types.ts`: `name`, `blurb`, `image`, `imageAlt`,
-`href`, and a `specs` table of four rows. The picture links to `href` in a new tab. A `Year` row is echoed in the card's corner.
+Each project is a `Project` from `types.ts`:
+
+- `name`, `image`, `imageAlt`, and `href` (the live site — the picture and the
+  *Visit site* button open it in a new tab)
+- `blurb` describes the project only. It shows in the middle of the wheel
+- `contribution` (optional) is what you did on it, shown on the project's tile
+  under *What I did*. Leave it out for solo work, where the Role row says it
+- `accent` is the tile's colour (glow, border, labels). Take it from the
+  project's own screenshot
+- `specs` rows print on the tile in order. `Role` and `Year` also show as the
+  two chips under the name; `Year` is not repeated on the tile
+
+Four projects fit the wheel as it is; more work too, each one more flick.
 
 ### Photos
 
@@ -127,8 +138,7 @@ for good. Resizing also drops the EXIF block, which on phone photos can carry
 the GPS location. Group photos fill the screen and event
 photos fill a landscape frame, so both crop — keep the subject near the middle.
 Project screenshots are named `project-<name>.jpg`: each site's home screen at
-16:10 (1600×1000), the shape of the card's picture. Only very short screens crop
-them, from the bottom.
+16:10 (1600×1000), the shape of the wheel's pictures, so nothing is cropped.
 
 The Skills cards reuse event photos, imported with their crop at the top of
 `Skills.astro`. A card in `about.ts` picks one by its key. The table above
@@ -254,7 +264,8 @@ form's feedback.
 - **GSAP** runs from one module, `src/lib/motion.ts`, with a single entry point,
   `initMotion()`. Lenis provides the smooth scrolling and drives GSAP's
   ScrollTrigger through the GSAP ticker, so scrubbed effects stay locked to the
-  smoothed position
+  smoothed position. The Projects wheel is big enough to have its own file,
+  `src/lib/projectWheel.ts`, started from `initMotion()`
 - **The menu** (`Nav.tsx`) also uses GSAP: the round button grows into the
   side panel by a clip-path tween measured from the button's position
 - **Framer Motion** (the `motion` package) is used only in `ContactForm.tsx`
@@ -266,27 +277,49 @@ What `motion.ts` drives:
 | `#hero` | The headline drifts up on scroll; the portrait rises in on arrival, then tilts toward the mouse |
 | `[data-split]` | Headings fly in letter by letter from scattered positions; then letters near the mouse are pushed away (mouse only) |
 | `[data-reveal]` | Fades up on arrival |
-| `[data-track]` | Pins a track and moves it sideways (Projects) |
+| `[data-wheel]` | The Projects wheel — see *Projects wheel* below |
 | `[data-commitments]` | Group-photo openers grow and hold; the held frame steps through each event's photos |
 | `[data-clock]` | Live clock — runs even with reduced motion |
 
 **Nothing is hidden in CSS.** Every animated starting state is applied by GSAP,
 and only when motion is allowed. With `prefers-reduced-motion`, nothing pins or
-holds, the tracks become vertical stacks, and Involvements shows every
+holds, Projects is a plain list, and Involvements shows every
 event's details and photos — the page at rest is the whole page.
 
-### Tracks
+### Projects wheel
 
-`src/components/TrackSection.astro` renders a pinned horizontal track;
-`TrackCard.astro` renders each card. Projects is a thin wrapper around it.
+`src/components/sections/Projects.astro` renders the stacked version: each
+project's picture beside its text and tile. That is what no-JS, reduced motion
+and short screens get. `src/lib/projectWheel.ts` turns it into the wheel:
 
-- A track pins and scrolls sideways only on screens wider than 860px. Below
-  that, the cards stack vertically
-- A track whose cards already fit the screen does not pin — there would be
-  nothing to scroll. Four project cards pin briefly at laptop widths and fit
-  without pinning from about 1800px wide
-- The card picture's height is capped so a pinned card stays below the nav; on
-  short screens the picture shrinks rather than the text
+- **One flick, one project.** While the wheel fills the screen it takes the
+  scroll: each flick of the mouse wheel or trackpad, each swipe, or the arrow
+  and Page keys moves exactly one project. It lets go after the last project,
+  and before the first when scrolling up, once that project has settled and a
+  new push comes. The flick that arrives only settles the wheel into place. A
+  steadily rolled mouse wheel keeps turning it, one project per click, with a
+  click made mid-move played when the move ends. Mouse and trackpad come through Lenis's
+  `virtualScroll` hook (set up in `motion.ts`); touch and keys are read
+  directly
+- **A spring** carries it, so a card runs about 10% past its spot and pulls back
+- **The pictures are drawn in WebGL** (plain WebGL, no library) as soft
+  surfaces: slightly curved at rest, bulging and wobbling like a bubble while
+  they move, magnified at the centre. The `<a>` links stay on top, invisible,
+  so a picture can still be clicked. Without WebGL the flat pictures move
+  instead
+- **Wide screens** (1100px and up, 600px tall): pictures on an arc on the left,
+  the text in the middle, and each project's tile tumbling along the opposite
+  arc. **Narrower screens** (700px tall and up): the arc runs across the top,
+  with the text and a compact tile beneath
+- **It only starts if the content fits.** It measures the longest project's
+  text and tile first; if they would not fit the screen, the plain list stays
+- **The title rolls** letter by letter as the project changes; the rest fades
+- **On touch screens** the page snaps to the wheel's top (`scroll-snap`, coarse
+  pointers only), or a fling would carry the page straight past it. Menu
+  links turn the snap off while they scroll (`.is-jumping`)
+
+`TrackSection.astro` and `TrackCard.astro` (the old sideways card track) are
+no longer used by any section.
 
 ### Involvements
 
@@ -336,8 +369,10 @@ Only two, both for state rather than decoration:
 
 - `Nav.tsx` — the round menu button (all screen sizes), the panel it grows
   into (section links set like the headings, Email/LinkedIn/GitHub, and a
-  Contact card), and the button's colour per section. The card is plain
-  oxblood; to give it a photo, follow the comment in `BaseLayout.astro`
+  Contact card), and the button's colour per section. The card's photo is
+  `src/assets/photos/contact-card.jpg`, made into a WebP URL in
+  `BaseLayout.astro` and passed as `cardSrc`; drop `cardSrc` to go back to
+  plain oxblood
 - `ContactForm.tsx` — validation and send state; hydrates only when scrolled to
 
 ---

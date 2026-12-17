@@ -1,13 +1,106 @@
 ---
-import TrackSection from '../TrackSection.astro';
-import { projects, projectsTrack, projectsEyebrow } from '../../data/projects';
+/**
+ * Projects — the wheel.
+ *
+ * The markup is the stacked version: every project with its picture, text and
+ * tile. That is what no-JS, reduced motion and short screens get.
+ * src/lib/projectWheel.ts turns it into the wheel when motion is allowed: one
+ * flick moves one project, the pictures swing along an arc (drawn in WebGL so
+ * they can bulge) and the tiles tumble along the opposite one.
+ */
+import { Image, getImage } from 'astro:assets';
+import { projects, projectsTrack } from '../../data/projects';
+import { firstSentence } from '../../lib/text';
+
+const [ledeLead, ledeRest] = firstSentence(projectsTrack.lede);
+const count = String(projects.length).padStart(2, '0');
+
+/* The wheel draws each picture as a WebGL texture, which needs a plain URL. */
+const items = await Promise.all(
+  projects.map(async (project, i) => ({
+    project,
+    n: String(i + 1).padStart(2, '0'),
+    role: project.specs.find((s) => s.label === 'Role')?.value ?? '',
+    year: project.specs.find((s) => s.label === 'Year')?.value ?? '',
+    rows: project.specs.filter((s) => s.label !== 'Year'),
+    tex: (await getImage({ src: project.image, width: 1200, format: 'webp' })).src,
+  })),
+);
 ---
 
-<TrackSection
-  id="projects"
-  theme="dark"
-  heading={projectsTrack.heading}
-  lede={projectsTrack.lede}
-  items={projects}
-  eyebrow={projectsEyebrow}
-/>
+<section class="sec t-dark proj-sec" data-theme="dark" id="projects" data-wheel>
+  <div class="proj-head">
+    <h2 class="display d-l" style="max-width:14ch" data-split>
+      {projectsTrack.heading}
+    </h2>
+    <p class="lede" style="margin-top:clamp(1rem,2vw,1.5rem)" data-reveal>
+      <span class="ds">{ledeLead}</span>{ledeRest}
+    </p>
+  </div>
+
+  <div class="pw" data-wheel-stage>
+    <ol class="pw-list">
+      {
+        items.map(({ project, n, role, year, rows, tex }) => (
+          <li class="pw-item" style={`--acc:${project.accent}`} data-tex={tex}>
+            <a
+              class="pw-img"
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Visit ${project.name} (opens in a new tab)`}
+            >
+              <Image
+                src={project.image}
+                alt={project.imageAlt}
+                widths={[400, 800, 1200]}
+                sizes="(max-width: 860px) 100vw, 36rem"
+                loading="lazy"
+              />
+            </a>
+
+            <div class="pw-info">
+              <div class="pw-text">
+                <p class="meta pw-n">
+                  N°{n} / {count}
+                </p>
+                <h3 class="display pw-name">{project.name}</h3>
+                <div class="pw-chips">
+                  {role && <span>{role}</span>}
+                  {year && <span>{year}</span>}
+                </div>
+                <a class="pw-visit" href={project.href} target="_blank" rel="noopener noreferrer">
+                  Visit site <span aria-hidden="true">↗</span>
+                </a>
+                <p class="pw-blurb">{project.blurb}</p>
+              </div>
+
+              <div class="pw-tile">
+                {project.contribution && (
+                  <>
+                    <p class="pw-k">
+                      <i aria-hidden="true" />
+                      What I did
+                    </p>
+                    <p class="pw-did">{project.contribution}</p>
+                  </>
+                )}
+                <dl>
+                  {rows.map((row) => (
+                    <>
+                      <dt>{row.label}</dt>
+                      <dd>{row.value}</dd>
+                    </>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="pw-dots" aria-hidden="true">
+      {items.map(() => <i />)}
+    </div>
+  </div>
+</section>
